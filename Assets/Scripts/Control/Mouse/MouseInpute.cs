@@ -59,13 +59,13 @@ public class MouseInpute : MonoBehaviour
     {
         if (generator == null) return;
         if (!hasHit) return;
-        generator.DeleteStructur(hit.point - hit.normal * 0.01f);
+        generator.DeleteStructur(hit);
     }
     private void MouseClickLeft(InputAction.CallbackContext context)
     {
         if (generator == null) return;
         if (!hasHit) return;
-        generator.SpawnStructur(hit.point + hit.normal * 8f);
+        generator.SpawnStructur(hit);
     }
 
     private void OnDrawGizmos()
