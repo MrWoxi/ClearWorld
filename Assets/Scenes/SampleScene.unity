@@ -463,13 +463,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &881929672
+--- !u!1001 &887937460
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 4423741666823004771}
+    m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_LocalPosition.x
@@ -510,22 +510,6 @@ PrefabInstance:
     - target: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
-      propertyPath: m_PropertySheet.m_Float.m_Array.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
-      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[0].m_Name
-      value: MultipleDelay
-      objectReference: {fileID: 0}
-    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
-      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[0].m_Value
-      value: 0.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
-      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[0].m_Overridden
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8991979534127088142, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_Name
@@ -694,15 +678,10 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!2083052967 &1978976619 stripped
+--- !u!2083052967 &1955500415 stripped
 VisualEffect:
   m_CorrespondingSourceObject: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
-  m_PrefabInstance: {fileID: 881929672}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1978976621 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
-  m_PrefabInstance: {fileID: 881929672}
+  m_PrefabInstance: {fileID: 887937460}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &103761827593114910
 PrefabInstance:
@@ -715,7 +694,7 @@ PrefabInstance:
     - target: {fileID: 473247931397429220, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
       propertyPath: vfx
       value: 
-      objectReference: {fileID: 1978976619}
+      objectReference: {fileID: 1955500415}
     - target: {fileID: 473247931397429220, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
       propertyPath: vfxPrefab
       value: 
@@ -787,17 +766,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 8861735290522106587, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 1439852773407527731, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1978976621}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
---- !u!4 &4423741666823004771 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1439852773407527731, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-  m_PrefabInstance: {fileID: 103761827593114910}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -806,5 +777,6 @@ SceneRoots:
   - {fileID: 410087041}
   - {fileID: 832575519}
   - {fileID: 103761827593114910}
+  - {fileID: 887937460}
   - {fileID: 1080233834}
   - {fileID: 1355481566}

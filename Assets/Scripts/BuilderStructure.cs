@@ -20,14 +20,14 @@ public class BuilderStructure : MonoBehaviour
     private int sizeModul = 16;
     int countVoxelInStructure;
 
-
+    StructureData[] Shown;
     StructureData[] Cells;
     bool[] IsUpdate;
     bool[] IsHouse;
 
     private void Start()
     {
-        if(!AirStructure)
+        if (!AirStructure)
             AirStructure = GetStructureFromType(TypeStructure.Air);
 
         if (!ErroreStructure)
@@ -35,6 +35,8 @@ public class BuilderStructure : MonoBehaviour
 
         countVoxelInStructure = Size.x * Size.y * Size.z;
         Cells = new StructureData[countVoxelInStructure];
+        Shown = new StructureData[countVoxelInStructure];
+        Array.Fill(Shown, AirStructure);
         IsHouse = new bool[countVoxelInStructure];
         IsUpdate = new bool[countVoxelInStructure];
     }
@@ -47,7 +49,7 @@ public class BuilderStructure : MonoBehaviour
         }
         IsHouse[GetIndex(posCell)] = true;
         return true;
-        
+
     }
     private bool RemoveHouse(Vector3Int posCell)
     {
@@ -93,7 +95,7 @@ public class BuilderStructure : MonoBehaviour
                 {
                     isHome = false;
                 }
-                else if(yN < 0)
+                else if (yN < 0)
                 {
                     isHome = true;
 
@@ -192,7 +194,7 @@ public class BuilderStructure : MonoBehaviour
                     {
                         variants[index] = new List<StructureData> { ErroreStructure };
                     }
-                    
+
                     if (resultVariant.Count != neighborVariants.Count)
                     {
                         variants[index] = resultVariant;
@@ -281,7 +283,7 @@ public class BuilderStructure : MonoBehaviour
         if (!AddHouse(posCell)) return;
         if (!RespawnHouse(posCell)) return;
 
-        UpdateVisual(hit.point);
+        BuildVisual(hit.point);
     }
 
     public void DeleteStructur(RaycastHit hit)
@@ -293,9 +295,9 @@ public class BuilderStructure : MonoBehaviour
         if (!RemoveHouse(posCell)) return;
         if (!RespawnHouse(posCell)) return;
 
-        UpdateVisual(hit.point);
+        RemoveVisual(hit.point);
     }
-    private void UpdateVisual(Vector3 posCell) 
+    private void BuildVisual(Vector3 posCell)
     {
         var positions = new List<Vector3Int>();
         var structures = new List<StructureData>();
@@ -311,18 +313,51 @@ public class BuilderStructure : MonoBehaviour
         float[] durations = new float[positions.Count];
         for (int i = 0; i < positions.Count; i++)
         {
-            durations[i] = _VFXAnimationBuild.EnqueueBuild(positions[i], structures[i], posCell, 0.1f);
+            durations[i] = _VFXAnimationBuild.EnqueueBuild(positions[i], structures[i], posCell, 0.1f) - 0.1f;
         }
 
-/*        for (int i = 0; i < positions.Count; i++)
+        for (int i = 0; i < positions.Count; i++)
         {
             StartCoroutine(SpawnStructure(positions[i], structures[i], durations[i]));
-        }*/
+        }
+        Array.Clear(IsUpdate, 0, IsUpdate.Length);
+    }
+
+    private void RemoveVisual(Vector3 posCell)
+    {
+        var positions = new List<Vector3Int>();
+        var structures = new List<StructureData>();
+        var oldStructures = new List<StructureData>();
+
+
+        for (int i = 0; i < IsUpdate.Length; i++)
+        {
+            if (!IsUpdate[i]) continue;
+
+            positions.Add(StartPositions + GetVector3IntFromIndex(i) * sizeModul);
+            oldStructures.Add(Shown[i]);
+            structures.Add(Cells[i]);
+        }
+
+        for (int i = 0; i < positions.Count; i++)
+        {
+            _VFXAnimationBuild.EnqueueRemove(positions[i], structures[i], oldStructures[i], posCell, 0.1f);
+        }
+
+        for (int i = 0; i < positions.Count; i++)
+        {
+            chunkManager.ReplaceOnStructure(positions[i], structures[i]);
+            Shown[GetIndex((positions[i] - StartPositions) / sizeModul)] = structures[i];
+        }
+        Array.Clear(IsUpdate, 0, IsUpdate.Length);
     }
     private IEnumerator SpawnStructure(Vector3Int position, StructureData structuresData, float delay)
     {
         yield return new WaitForSeconds(delay);
-        chunkManager.ReplaceOnStructure(position, structuresData);
+        int index = GetIndex((position - StartPositions) / sizeModul);
+        if (Shown[index] == Cells[index]) yield break;
+        chunkManager.ReplaceOnStructure(position, Cells[index]);
+        Shown[index] = Cells[index];
     }
     private StructureData GetStructureFromType(TypeStructure t)
     {
@@ -382,6 +417,8 @@ public class BuilderStructure : MonoBehaviour
         return DirToFace(-dir);
     }
 
+    //Всё что ниже писал не я 
+
 #if UNITY_EDITOR
     [Header("Загрузка из папки")]
     [SerializeField] private DefaultAsset structuresFolder;   // перетащи папку из Project
@@ -413,6 +450,8 @@ public class BuilderStructure : MonoBehaviour
         EditorUtility.SetDirty(this);
         Debug.Log($"Загружено структур: {list.Count}");
     }
+
+
 #endif
 
     [Header("Отрисовка области")]
