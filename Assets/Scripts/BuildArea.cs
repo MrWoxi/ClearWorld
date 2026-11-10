@@ -301,19 +301,21 @@ public class BuildArea : MonoBehaviour
     {
         var positions = new List<Vector3Int>();
         var structures = new List<StructureData>();
+        var oldStructures = new List<StructureData>();
 
         for (int i = 0; i < IsUpdate.Length; i++)
         {
             if (!IsUpdate[i]) continue;
 
             positions.Add(StartPositions + GetVector3IntFromIndex(i) * sizeModul);
+            oldStructures.Add(Shown[i]);
             structures.Add(Cells[i]);
         }
 
         float[] durations = new float[positions.Count];
         for (int i = 0; i < positions.Count; i++)
         {
-            durations[i] = planeManager._VFXAnimationBuild.EnqueueBuild(positions[i], structures[i], posCell, 0.1f) - 0.1f;
+            durations[i] = planeManager._VFXAnimationBuild.EnqueueBuild(positions[i], structures[i], oldStructures[i], posCell, 0.1f) - 0.01f;
         }
 
         for (int i = 0; i < positions.Count; i++)

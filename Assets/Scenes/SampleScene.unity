@@ -207,7 +207,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.27059808, y: -0.6532815, z: 0.27059808, w: 0.6532815}
-  m_LocalPosition: {x: 300, y: 200, z: 0}
+  m_LocalPosition: {x: 50, y: 100, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -270,8 +270,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveCamera
   AngleDegrees: 0
-  Height: 200
-  Radius: 300
+  Height: 100
+  Radius: 50
   Pitch: 45
   Speed: 60
   MinRadius: 5
@@ -403,17 +403,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!114 &471668306 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 473247931397429220, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-  m_PrefabInstance: {fileID: 103761827593114910}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4140500505ca1614e833c7cabab91569, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VFXAnimationBuild
 --- !u!114 &471668307 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2930048799279040886, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
@@ -425,6 +414,67 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d38e1643e3d59c429e6d86dff38655e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChankManager
+--- !u!114 &471668309 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4588492498708050295, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
+  m_PrefabInstance: {fileID: 103761827593114910}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22df6aa4394970e45966d762628d1de7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChunkSpawner
+--- !u!1 &602690320
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 602690321}
+  - component: {fileID: 602690322}
+  m_Layer: 0
+  m_Name: AudioManger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &602690321
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 602690320}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &602690322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 602690320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ac645d799868f2469962ab2c5b70b78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  AudioSourcePrefab: {fileID: 3835660891909825322, guid: d2c7da88e6426354d9d1c6090c18cd57, type: 3}
+  CountAudioClip: 32
+  audioClip:
+  - {fileID: 8300000, guid: 29deefdb1bc3bcf4d89e01c8ef25dfc2, type: 3}
+  - {fileID: 8300000, guid: c852750d69c8aed42a80771373d10e92, type: 3}
+  - {fileID: 8300000, guid: a820dd7960f9008438b35ec41784fc67, type: 3}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -480,19 +530,19 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1895468227}
     m_Modifications:
     - target: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -273.85825
       objectReference: {fileID: 0}
     - target: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 63.99999
       objectReference: {fileID: 0}
     - target: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 84.08266
       objectReference: {fileID: 0}
     - target: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_LocalRotation.w
@@ -500,15 +550,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -696,7 +746,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaneManager
   chunkManager: {fileID: 471668307}
-  _VFXAnimationBuild: {fileID: 471668306}
+  _VFXAnimationBuild: {fileID: 1895468228}
   spawnerBuildArea: {fileID: 907299190}
   spawnerPlane: {fileID: 1184201562}
   input: {fileID: 1080233835}
@@ -845,9 +895,62 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaneWorldSpawner
   planeManager: {fileID: 1547984895}
   input: {fileID: 1080233835}
+--- !u!1 &1895468226
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1895468227}
+  - component: {fileID: 1895468228}
+  m_Layer: 0
+  m_Name: VFX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1895468227
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1895468226}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 273.85825, y: -63.99999, z: -84.08266}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1955500417}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1895468228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1895468226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4140500505ca1614e833c7cabab91569, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VFXAnimationBuild
+  vfx: {fileID: 1955500415}
+  AudioWindow: 0.05
+  audioManager: {fileID: 602690322}
 --- !u!2083052967 &1955500415 stripped
 VisualEffect:
   m_CorrespondingSourceObject: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+  m_PrefabInstance: {fileID: 887937460}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1955500417 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2283485820504315970, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
   m_PrefabInstance: {fileID: 887937460}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &103761827593114910
@@ -858,14 +961,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 473247931397429220, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-      propertyPath: vfx
-      value: 
-      objectReference: {fileID: 1955500415}
-    - target: {fileID: 473247931397429220, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-      propertyPath: vfxPrefab
-      value: 
-      objectReference: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
     - target: {fileID: 1439852773407527731, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -906,33 +1001,24 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4987961092375900167, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-      propertyPath: ErroreStructure
+    - target: {fileID: 2930048799279040886, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
+      propertyPath: chunkSpawner
       value: 
-      objectReference: {fileID: 11400000, guid: 1b48eabb302259f4cb147a5b0f090633, type: 2}
-    - target: {fileID: 5555631511595737142, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-      propertyPath: m_PropertySheet.m_Float.m_Array.Array.size
-      value: 1
+      objectReference: {fileID: 471668309}
+    - target: {fileID: 4588492498708050295, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
+      propertyPath: ChunkViewRadiusX
+      value: 8
       objectReference: {fileID: 0}
-    - target: {fileID: 5555631511595737142, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[0].m_Name
-      value: MultipleDelay
-      objectReference: {fileID: 0}
-    - target: {fileID: 5555631511595737142, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[0].m_Value
-      value: 0.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5555631511595737142, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[0].m_Overridden
-      value: 1
+    - target: {fileID: 4588492498708050295, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
+      propertyPath: ChunkViewRadiusZ
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 9130979512519560267, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
       propertyPath: m_Name
       value: ChunkManager
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 8861735290522106587, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
@@ -944,7 +1030,8 @@ SceneRoots:
   - {fileID: 410087041}
   - {fileID: 832575519}
   - {fileID: 103761827593114910}
-  - {fileID: 887937460}
   - {fileID: 1080233834}
   - {fileID: 1691280937}
   - {fileID: 1547984896}
+  - {fileID: 602690321}
+  - {fileID: 1895468227}

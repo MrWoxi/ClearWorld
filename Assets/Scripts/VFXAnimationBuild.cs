@@ -1,12 +1,20 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
 
 public class VFXAnimationBuild : MonoBehaviour
 {
+    public VisualEffect vfx;
+    public float AudioWindow = 0.1f;
+    public AudioManager audioManager;
+    GraphicsBuffer BlocksDataBuffer;
     List<BlockData> blocksData = new List<BlockData>();
 
-    public float EnqueueBuild(Vector3Int PosStrucure, StructureData structure, Vector3 PositionClick, float MultipleDelate)
+    public float EnqueueBuild(Vector3Int posStructure, StructureData newStructure, StructureData oldStructure,
+                           Vector3 positionClick, float delayMultiplier)
     {
         float maxDelay = 0;
         int index = 0;
@@ -14,23 +22,25 @@ public class VFXAnimationBuild : MonoBehaviour
         int startIndex = blocksData.Count;
 
 
-        for (int z = 0; z < structure.Size_Z; z++)
-        {
-            for (int y = 0; y < structure.Size_Y; y++)
-            {
-                for (int x = 0; x < structure.Size_X; x++)
+        for (int z = 0; z < newStructure.Size_Z; z++)
+            for (int y = 0; y < newStructure.Size_Y; y++)
+                for (int x = 0; x < newStructure.Size_X; x++)
                 {
-                    BlockType block = structure.Blocks[index++];
-                    if (block == BlockType.Air) continue;
+                    BlockType oldBlock = oldStructure.Blocks[index];
+                    BlockType newBlock = newStructure.Blocks[index];
+                    index++;
 
-                    addBlock.position = PosStrucure + new Vector3Int(x, y, z);
-                    addBlock.color = block.GetColor();
-                    addBlock.delay = Vector3.Distance(addBlock.position, PositionClick) * MultipleDelate;
+                    if (oldBlock == newBlock) continue;
+                    if (newBlock == BlockType.Air) continue;
+
+                    addBlock.position = posStructure + new Vector3Int(x, y, z);
+                    addBlock.color = newBlock.GetColor();
+                    addBlock.delay = Vector3.Distance(addBlock.position, positionClick) * delayMultiplier;
                     blocksData.Add(addBlock);
                     if (maxDelay < addBlock.delay) { maxDelay = addBlock.delay; }
                 }
-            }
-        }
+
+
         for(int i = startIndex; i < blocksData.Count; i++)
         {
             BlockData b = blocksData[i];   
@@ -73,12 +83,36 @@ public class VFXAnimationBuild : MonoBehaviour
     private void LateUpdate()
     {
         if (blocksData.Count == 0) return;
+        float[] delays = new float[blocksData.Count];
+        for (int i = 0; i < blocksData.Count; i++)
+        {
+            delays[i] = blocksData[i].delay;
+        }
+        Array.Sort(delays);
+        float lastdelay = float.NegativeInfinity;
+
+        for (int i = 0; i < delays.Length; i++)
+        {
+            if (delays[i] - lastdelay >= AudioWindow)
+            {
+                lastdelay = delays[i];
+                StartCoroutine(StartSound(delays[i]));
+            }
+        }
+
         SetDataParicle(blocksData.ToArray());
         blocksData.Clear();
     }
 
-    public VisualEffect vfx;
-    GraphicsBuffer BlocksDataBuffer;
+
+
+    private IEnumerator StartSound(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        audioManager.PlaySound();
+    }
+
+
     public void SetDataParicle(BlockData[] blocksData)
     {
         BlocksDataBuffer?.Release();

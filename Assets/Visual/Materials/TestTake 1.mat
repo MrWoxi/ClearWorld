@@ -60,6 +60,6 @@ Material:
     - _luminance: 3
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 0}
-    - _ColorLuminance: {r: 0.4823529, g: 0.62745106, b: 0.29803914, a: 0.5019608}
+    - _ColorLuminance: {r: 0.5411765, g: 0.6509804, b: 0.36470586, a: 0.3882353}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
