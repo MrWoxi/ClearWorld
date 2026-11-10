@@ -1,13 +1,17 @@
+using System;
 using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.InputSystem;
 public class MouseInpute : MonoBehaviour
 {
     [SerializeField] private Camera camera;
-    [SerializeField] public BuilderStructure generator;
     private InputSystem_Actions inputSystem;
     private bool hasHit;
     RaycastHit hit;
+
+    public event Action<RaycastHit> LeftClicked;
+    public event Action<RaycastHit> RightClicked;
+
     private void Awake()
     {
         if(!camera)
@@ -57,15 +61,13 @@ public class MouseInpute : MonoBehaviour
 
     private void MouseClickRight(InputAction.CallbackContext context)
     {
-        if (generator == null) return;
         if (!hasHit) return;
-        generator.DeleteStructur(hit);
+            RightClicked?.Invoke(hit);
     }
     private void MouseClickLeft(InputAction.CallbackContext context)
     {
-        if (generator == null) return;
         if (!hasHit) return;
-        generator.SpawnStructur(hit);
+            LeftClicked?.Invoke(hit);
     }
 
     private void OnDrawGizmos()

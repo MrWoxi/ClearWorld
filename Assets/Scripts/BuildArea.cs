@@ -1,21 +1,20 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using Random = UnityEngine.Random;
-public class BuilderStructure : MonoBehaviour
+public class BuildArea : MonoBehaviour
 {
 
     [SerializeField] private StructureData[] DataObjects;
-    [SerializeField] private Vector3Int StartPositions;
-    [SerializeField] private ChunkManager chunkManager;
+    [SerializeField] public PlaneManager planeManager;
     [SerializeField] private Vector3Int Size;
     [SerializeField] private List<BiomRegion> BiomRegions;
-    [SerializeField] private VFXAnimationBuild _VFXAnimationBuild;
     [SerializeField] StructureData AirStructure;
     [SerializeField] StructureData ErroreStructure;
+    Vector3Int StartPositions;
+
 
     private int sizeModul = 16;
     int countVoxelInStructure;
@@ -27,6 +26,7 @@ public class BuilderStructure : MonoBehaviour
 
     private void Start()
     {
+        StartPositions = Vector3Int.FloorToInt(transform.position);
         if (!AirStructure)
             AirStructure = GetStructureFromType(TypeStructure.Air);
 
@@ -313,7 +313,7 @@ public class BuilderStructure : MonoBehaviour
         float[] durations = new float[positions.Count];
         for (int i = 0; i < positions.Count; i++)
         {
-            durations[i] = _VFXAnimationBuild.EnqueueBuild(positions[i], structures[i], posCell, 0.1f) - 0.1f;
+            durations[i] = planeManager._VFXAnimationBuild.EnqueueBuild(positions[i], structures[i], posCell, 0.1f) - 0.1f;
         }
 
         for (int i = 0; i < positions.Count; i++)
@@ -341,12 +341,12 @@ public class BuilderStructure : MonoBehaviour
 
         for (int i = 0; i < positions.Count; i++)
         {
-            _VFXAnimationBuild.EnqueueRemove(positions[i], structures[i], oldStructures[i], posCell, 0.1f);
+            planeManager._VFXAnimationBuild.EnqueueRemove(positions[i], structures[i], oldStructures[i], posCell, 0.1f);
         }
 
         for (int i = 0; i < positions.Count; i++)
         {
-            chunkManager.ReplaceOnStructure(positions[i], structures[i]);
+            planeManager.chunkManager.ReplaceOnStructure(positions[i], structures[i]);
             Shown[GetIndex((positions[i] - StartPositions) / sizeModul)] = structures[i];
         }
         Array.Clear(IsUpdate, 0, IsUpdate.Length);
@@ -356,7 +356,7 @@ public class BuilderStructure : MonoBehaviour
         yield return new WaitForSeconds(delay);
         int index = GetIndex((position - StartPositions) / sizeModul);
         if (Shown[index] == Cells[index]) yield break;
-        chunkManager.ReplaceOnStructure(position, Cells[index]);
+        planeManager.chunkManager.ReplaceOnStructure(position, Cells[index]);
         Shown[index] = Cells[index];
     }
     private StructureData GetStructureFromType(TypeStructure t)
