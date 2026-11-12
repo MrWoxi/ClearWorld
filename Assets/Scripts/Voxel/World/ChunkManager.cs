@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
-
-public class ChunkManager : MonoBehaviour
+[DefaultExecutionOrder(-100)]
+public class ChunkManager : Singleton<ChunkManager>
 {
 
     [NonSerialized] public Dictionary<Vector3Int, ChunkData> ChunksData = new Dictionary<Vector3Int, ChunkData>();
@@ -13,8 +13,13 @@ public class ChunkManager : MonoBehaviour
 
     public GameObject ChunkPrefab;
 
-    [SerializeField] private ChunkSpawner chunkSpawner;
 
+    protected override void Awake()
+    {
+        base.Awake();
+        if (Main != this) return;
+
+    }
     public async Task DestroyBlocksInChunks(float worldRadius, Vector3 worldHitPoint, float Forse)
     {
         Vector3Int centerChunk = Vector3Int.FloorToInt(worldHitPoint);
@@ -30,7 +35,7 @@ public class ChunkManager : MonoBehaviour
                     Vector3Int positionChank = new Vector3Int(x, y, z);
                     if(!ChunksGameObject.TryGetValue(positionChank, out GameObject chunk))
                     {
-                        chunkSpawner.SpawnChunk(positionChank);
+                        ChunkSpawner.Main.SpawnChunk(positionChank);
                     }
                     Chunks.Add(ChunksGameObject[positionChank]); 
                 }
@@ -87,7 +92,7 @@ public class ChunkManager : MonoBehaviour
                     Vector3Int positionChank = new Vector3Int(x, y, z);
                     if (!ChunksGameObject.TryGetValue(positionChank, out GameObject chunk))
                     {
-                        chunkSpawner.SpawnChunk(positionChank);
+                        ChunkSpawner.Main.SpawnChunk(positionChank);
                     }
                     Chunks.Add(ChunksGameObject[positionChank]);
                 }
@@ -122,7 +127,7 @@ public class ChunkManager : MonoBehaviour
                     Vector3Int positionChank = new Vector3Int(x, y, z);
                     if (!ChunksGameObject.TryGetValue(positionChank, out GameObject chunk))
                     {
-                        chunkSpawner.SpawnChunk(positionChank);
+                        ChunkSpawner.Main.SpawnChunk(positionChank);
                     }
                     Chunks.Add(ChunksGameObject[positionChank]);
                 }
@@ -154,7 +159,7 @@ public class ChunkManager : MonoBehaviour
                     Vector3Int positionChank = new Vector3Int(x, y, z);
                     if (!ChunksGameObject.TryGetValue(positionChank, out GameObject chunk))
                     {
-                        chunkSpawner.SpawnChunk(positionChank);
+                        ChunkSpawner.Main.SpawnChunk(positionChank);
                     }
                     Chunks.Add(ChunksGameObject[positionChank]);
                 }

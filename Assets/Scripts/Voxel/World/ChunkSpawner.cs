@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public class ChunkSpawner : MonoBehaviour
+public class ChunkSpawner : Singleton<ChunkSpawner>
 {
 
     [SerializeField] int ChunkViewRadiusY = 4;
@@ -10,8 +10,11 @@ public class ChunkSpawner : MonoBehaviour
     [SerializeField] int ChunkViewRadiusZ = 4;
 
 
-    [SerializeField] ChunkManager chunkManager;
-
+    protected override void Awake()
+    {
+        base.Awake();
+        if (Main != this) return;
+    }
     private void Start()
     {
        SpawnNewChunks(new Vector3Int(0, 0, 0));
@@ -35,7 +38,7 @@ public class ChunkSpawner : MonoBehaviour
                 for (int z = MinZ; z < MaxZ; z += ChunkData.ChunkSize)
                 {
                     Vector3Int positionChunk = new Vector3Int(x, y, z);
-                    if (chunkManager.ChunksGameObject.TryGetValue(positionChunk, out GameObject existingChunk)) continue;
+                    if (ChunkManager.Main.ChunksGameObject.TryGetValue(positionChunk, out GameObject existingChunk)) continue;
 
 
                     BlockType[] chunkBlocksData = new BlockType[ChunkData.CountBloks];
@@ -55,33 +58,33 @@ public class ChunkSpawner : MonoBehaviour
 
 
         GameObject newChunk = Instantiate(
-            chunkManager.ChunkPrefab,
+            ChunkManager.Main.ChunkPrefab,
             chunkData.ChunkPosition,
             Quaternion.identity,
             gameObject.transform);
 
             newChunk.GetComponent<ChunkRendererAsync>().chunkData = chunkData;
-            chunkManager.ChunksData.Add(chunkData.ChunkPosition, chunkData);
-            chunkManager.ChunksGameObject.Add(chunkData.ChunkPosition, newChunk);
-            chunkManager.ChunksIsActive.Add(chunkData.ChunkPosition, false);
+            ChunkManager.Main.ChunksData.Add(chunkData.ChunkPosition, chunkData);
+            ChunkManager.Main.ChunksGameObject.Add(chunkData.ChunkPosition, newChunk);
+            ChunkManager.Main.ChunksIsActive.Add(chunkData.ChunkPosition, false);
         
 
     }
     public void SpawnChunk(ChunkData chunkData)
     {
         GameObject newChunk = Instantiate(
-            chunkManager.ChunkPrefab,
+            ChunkManager.Main.ChunkPrefab,
             chunkData.ChunkPosition,
             Quaternion.identity,
             gameObject.transform);
 
         newChunk.GetComponent<ChunkRendererAsync>().chunkData = chunkData;
-        chunkManager.ChunksData.Add(chunkData.ChunkPosition, chunkData);
-        chunkManager.ChunksGameObject.Add(chunkData.ChunkPosition, newChunk);
-        chunkManager.ChunksIsActive.Add(chunkData.ChunkPosition, false);
+        ChunkManager.Main.ChunksData.Add(chunkData.ChunkPosition, chunkData);
+        ChunkManager.Main.ChunksGameObject.Add(chunkData.ChunkPosition, newChunk);
+        ChunkManager.Main.ChunksIsActive.Add(chunkData.ChunkPosition, false);
     }
     public void RenderChunk(ChunkData chunkData)
     {
-        chunkManager.ChunksGameObject[chunkData.ChunkPosition].GetComponent<ChunkRendererAsync>().RenderingMeshAsync();
+        ChunkManager.Main.ChunksGameObject[chunkData.ChunkPosition].GetComponent<ChunkRendererAsync>().RenderingMeshAsync();
     }
 }

@@ -5,14 +5,19 @@ using Unity.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class VFXAnimationBuild : MonoBehaviour
+public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
 {
     public VisualEffect vfx;
     public float AudioWindow = 0.1f;
-    public AudioManager audioManager;
+
     GraphicsBuffer BlocksDataBuffer;
     List<BlockData> blocksData = new List<BlockData>();
 
+    protected override void Awake()
+    {
+        base.Awake();
+        if (Main != this) return;
+    }
     public float EnqueueBuild(Vector3Int posStructure, StructureData newStructure, StructureData oldStructure,
                            Vector3 positionClick, float delayMultiplier)
     {
@@ -109,7 +114,7 @@ public class VFXAnimationBuild : MonoBehaviour
     private IEnumerator StartSound(float delay)
     {
         yield return new WaitForSeconds(delay);
-        audioManager.PlaySound();
+        AudioManager.Main.PlaySoundBuildVoxel();
     }
 
 

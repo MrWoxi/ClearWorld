@@ -1,23 +1,47 @@
 using System;
-using UnityEditor.Rendering;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-public class MouseInpute : MonoBehaviour
+
+[DefaultExecutionOrder(-100)]
+public class MouseInpute : Singleton<MouseInpute>
 {
     [SerializeField] private Camera camera;
+    [SerializeField] private float timeSleepStart = 0.3f;
+    private bool isActive = false;
+
+
     private InputSystem_Actions inputSystem;
     private bool hasHit;
     RaycastHit hit;
 
     public event Action<RaycastHit> LeftClicked;
     public event Action<RaycastHit> RightClicked;
+    public event Action<RaycastHit> UpdateHit;
+    
 
-    private void Awake()
+    private Vector3Int lastHitPoint;
+
+    protected override void Awake()
     {
-        if(!camera)
+        base.Awake();
+        if (Main != this) return;
+
+        if (!camera)
             camera = Camera.main;
         
         inputSystem = new InputSystem_Actions();
+    }
+
+    private IEnumerator TimeSleepStart(float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        isActive = true;
+    }
+    private void Start()
+    {
+        CheckMousePosition();
+        StartCoroutine(TimeSleepStart(timeSleepStart));
     }
     private void OnEnable()
     {
@@ -33,14 +57,15 @@ public class MouseInpute : MonoBehaviour
         inputSystem.Disable();
     }
 
-
-
     private void Update()
     {
         CheckMousePosition();
+        IsUpdateHit();
     }
     private void CheckMousePosition()
     {
+
+        lastHitPoint = Vector3Int.FloorToInt(hit.point);
         Vector2 PosScreen = Mouse.current.position.ReadValue();
         Ray ray = camera.ScreenPointToRay(PosScreen);
         hasHit = Physics.Raycast(ray, out hit, 1000f);
@@ -56,17 +81,22 @@ public class MouseInpute : MonoBehaviour
 
         Vector3 blockPos = Vector3Int.FloorToInt(hit.point - hit.normal * 0.01f); 
         Shader.SetGlobalVector(Backlight.SelBlockId, blockPos);
-
     }
+    private void IsUpdateHit()
+    {
+        if(Vector3Int.FloorToInt(hit.point) != lastHitPoint) { UpdateHit?.Invoke(hit); }
+    }
+        
+
 
     private void MouseClickRight(InputAction.CallbackContext context)
     {
-        if (!hasHit) return;
+        if (!hasHit || !isActive) return;
             RightClicked?.Invoke(hit);
     }
     private void MouseClickLeft(InputAction.CallbackContext context)
     {
-        if (!hasHit) return;
+        if (!hasHit || !isActive) return;
             LeftClicked?.Invoke(hit);
     }
 

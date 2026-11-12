@@ -315,7 +315,7 @@ public class BuildArea : MonoBehaviour
         float[] durations = new float[positions.Count];
         for (int i = 0; i < positions.Count; i++)
         {
-            durations[i] = planeManager._VFXAnimationBuild.EnqueueBuild(positions[i], structures[i], oldStructures[i], posCell, 0.1f) - 0.01f;
+            durations[i] = VFXAnimationBuild.Main.EnqueueBuild(positions[i], structures[i], oldStructures[i], posCell, 0.1f) - 0.01f;
         }
 
         for (int i = 0; i < positions.Count; i++)
@@ -343,12 +343,12 @@ public class BuildArea : MonoBehaviour
 
         for (int i = 0; i < positions.Count; i++)
         {
-            planeManager._VFXAnimationBuild.EnqueueRemove(positions[i], structures[i], oldStructures[i], posCell, 0.1f);
+            VFXAnimationBuild.Main.EnqueueRemove(positions[i], structures[i], oldStructures[i], posCell, 0.1f);
         }
 
         for (int i = 0; i < positions.Count; i++)
         {
-            planeManager.chunkManager.ReplaceOnStructure(positions[i], structures[i]);
+            ChunkManager.Main.ReplaceOnStructure(positions[i], structures[i]);
             Shown[GetIndex((positions[i] - StartPositions) / sizeModul)] = structures[i];
         }
         Array.Clear(IsUpdate, 0, IsUpdate.Length);
@@ -358,7 +358,7 @@ public class BuildArea : MonoBehaviour
         yield return new WaitForSeconds(delay);
         int index = GetIndex((position - StartPositions) / sizeModul);
         if (Shown[index] == Cells[index]) yield break;
-        planeManager.chunkManager.ReplaceOnStructure(position, Cells[index]);
+        ChunkManager.Main.ReplaceOnStructure(position, Cells[index]);
         Shown[index] = Cells[index];
     }
     private StructureData GetStructureFromType(TypeStructure t)

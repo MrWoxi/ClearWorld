@@ -3,24 +3,25 @@ using System.Collections.Generic;
 using System.Drawing;
 using UnityEngine;
 
-public class PlaneManager : MonoBehaviour
+public class PlaneManager : Singleton<PlaneManager>
 {
-    [SerializeField] public ChunkManager chunkManager;
-    [SerializeField] public VFXAnimationBuild _VFXAnimationBuild;
     [SerializeField] private SpawnerBuildArea spawnerBuildArea;
     [SerializeField] private SpawnerPlane spawnerPlane;
-    private int SizePlane = 16 * 8;
-    [SerializeField] MouseInpute input;
+
+    private int sizePlane = 16 * 8;
+    private int sizeCell = 16;
+
+
 
     [NonSerialized] public Dictionary<Vector3Int, BuildArea> BuilderStructures = new Dictionary<Vector3Int, BuildArea>();
     [NonSerialized] public Dictionary<Vector3Int, GameObject> planeGameObjects = new Dictionary<Vector3Int, GameObject>();
 
-
+    private Vector3Int lastPosCell;
     public void SpawnNewPlane(Vector3 posClick)
     {
         posClick.y = 0;
         Vector3Int posCellPlane = Vector3Int.FloorToInt(
-            posClick / SizePlane) * SizePlane;
+            posClick / sizePlane) * sizePlane;
         BuildArea addBuildArea = spawnerBuildArea.SpawnNewBuildArea(posCellPlane).GetComponent<BuildArea>();
         GameObject addPlane = spawnerPlane.SpawnNewPlane(posCellPlane);
 
@@ -31,19 +32,28 @@ public class PlaneManager : MonoBehaviour
         planeGameObjects.Add(posCellPlane, addPlane);
 
     }
+    protected override void Awake()
+    {
+        base.Awake();
+        if (Main != this) return;
 
+    }
 
     private void OnEnable()
     {
-        input.LeftClicked += OnLeftClick;
-        input.RightClicked+= OnRightClick;
+        MouseInpute.Main.LeftClicked += OnLeftClick;
+        MouseInpute.Main.RightClicked+= OnRightClick;
+        MouseInpute.Main.UpdateHit += OnUpdateHit;
+
 
     }
 
     private void OnDisable()
     {
-        input.LeftClicked -= OnLeftClick;
-        input.RightClicked -= OnRightClick;
+        MouseInpute.Main.LeftClicked -= OnLeftClick;
+        MouseInpute.Main.RightClicked -= OnRightClick;
+        MouseInpute.Main.UpdateHit -= OnUpdateHit;
+
     }
 
     private void OnLeftClick(RaycastHit hit)
@@ -61,7 +71,19 @@ public class PlaneManager : MonoBehaviour
         if (BuilderStructures.TryGetValue(posCellPlane, out BuildArea buildArea))
             buildArea.DeleteStructur(hit);
     }
-    private Vector3Int GetPosArea(RaycastHit hit) => Vector3Int.FloorToInt(hit.point / SizePlane) * SizePlane;
-    private Vector3Int GetPosArea(Vector3 pos) => Vector3Int.FloorToInt(pos / SizePlane) * SizePlane;
+    private void OnUpdateHit(RaycastHit hit)
+    {
+        if (!BuilderStructures.TryGetValue(GetPosArea(hit), out BuildArea area)) return;
+        if (GetPosCell(hit) != lastPosCell)
+        {
+            lastPosCell = GetPosCell(hit);
+            AudioManager.Main.PlaySoundSelectCell();
+        }
+    }
+
+    private Vector3Int GetPosCell(RaycastHit hit) => Vector3Int.FloorToInt(hit.point / sizeCell) * sizeCell;
+
+    private Vector3Int GetPosArea(RaycastHit hit) => Vector3Int.FloorToInt(hit.point / sizePlane) * sizePlane;
+    private Vector3Int GetPosArea(Vector3 pos) => Vector3Int.FloorToInt(pos / sizePlane) * sizePlane;
 
 }

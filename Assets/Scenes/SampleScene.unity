@@ -207,7 +207,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.27059808, y: -0.6532815, z: 0.27059808, w: 0.6532815}
-  m_LocalPosition: {x: 50, y: 100, z: 0}
+  m_LocalPosition: {x: 200, y: 150, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -270,11 +270,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveCamera
   AngleDegrees: 0
-  Height: 100
-  Radius: 50
+  Height: 150
+  Radius: 200
   Pitch: 45
-  Speed: 60
-  MinRadius: 5
+  Speed: 100
+  MinRadius: 50
   Target: {x: 0, y: 0, z: 0}
 --- !u!1 &410087039
 GameObject:
@@ -403,17 +403,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!114 &471668307 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2930048799279040886, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
-  m_PrefabInstance: {fileID: 103761827593114910}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3d38e1643e3d59c429e6d86dff38655e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ChankManager
 --- !u!114 &471668309 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4588492498708050295, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
@@ -438,7 +427,7 @@ GameObject:
   m_Layer: 0
   m_Name: AudioManger
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 2800000, guid: 6a237171e2346e3458db37eb0f90d42b, type: 3}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -470,11 +459,161 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   AudioSourcePrefab: {fileID: 3835660891909825322, guid: d2c7da88e6426354d9d1c6090c18cd57, type: 3}
-  CountAudioClip: 32
-  audioClip:
-  - {fileID: 8300000, guid: 29deefdb1bc3bcf4d89e01c8ef25dfc2, type: 3}
-  - {fileID: 8300000, guid: c852750d69c8aed42a80771373d10e92, type: 3}
-  - {fileID: 8300000, guid: a820dd7960f9008438b35ec41784fc67, type: 3}
+  CountAudioSource: 32
+  buildVoxel:
+    isRandomClips: 0
+    clips:
+    - {fileID: 8300000, guid: 29deefdb1bc3bcf4d89e01c8ef25dfc2, type: 3}
+    - {fileID: 8300000, guid: ea52adc16e45f6a4bbe2ff575ad9fd0b, type: 3}
+    - {fileID: 8300000, guid: eafbe97acdbb1da41b7d3b328f3bb915, type: 3}
+    isRandomVolume: 1
+    minVolume: 0.2
+    maxVolume: 0.2
+    isRandomPitch: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 0.1
+    stepPitch: 0.05
+  destroyVoxel:
+    isRandomClips: 1
+    clips: []
+    isRandomVolume: 1
+    minVolume: 0.5
+    maxVolume: 1
+    isRandomPitch: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 1.5
+    stepPitch: -0.05
+  landVoxel:
+    isRandomClips: 1
+    clips: []
+    isRandomVolume: 1
+    minVolume: 0.5
+    maxVolume: 1
+    isRandomPitch: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 1.5
+    stepPitch: -0.05
+  selectCell:
+    isRandomClips: 0
+    clips:
+    - {fileID: 8300000, guid: d2f6910f1e4857a439d7f1723a3fe12a, type: 3}
+    - {fileID: 8300000, guid: 1b45fc60b73162048ad89369e98dfe02, type: 3}
+    isRandomVolume: 1
+    minVolume: 0.01
+    maxVolume: 0.02
+    isRandomPitch: 1
+    minPitch: 0.5
+    maxPitch: 0.5
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 1.5
+    stepPitch: -0.05
+  startBuild:
+    isRandomClips: 1
+    clips: []
+    isRandomVolume: 1
+    minVolume: 0.5
+    maxVolume: 1
+    isRandomPitch: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 1.5
+    stepPitch: -0.05
+  endBuild:
+    isRandomClips: 1
+    clips: []
+    isRandomVolume: 1
+    minVolume: 0.5
+    maxVolume: 1
+    isRandomPitch: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 1.5
+    stepPitch: -0.05
+  selectPlatformCell:
+    isRandomClips: 1
+    clips:
+    - {fileID: 8300000, guid: c5246bd000c8a3b4fb61d2653005ce0f, type: 3}
+    isRandomVolume: 1
+    minVolume: 0.1
+    maxVolume: 0.2
+    isRandomPitch: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 1.5
+    stepPitch: 0.05
+  spawnPlatform:
+    isRandomClips: 0
+    clips:
+    - {fileID: 8300000, guid: 4f174e1779446cd409e84d968049b33c, type: 3}
+    - {fileID: 8300000, guid: 2148e176b5542d2459895894027600b3, type: 3}
+    - {fileID: 8300000, guid: b20b36978ee88f048b1a3d377cce2a0b, type: 3}
+    isRandomVolume: 1
+    minVolume: 0.8
+    maxVolume: 1.2
+    isRandomPitch: 0
+    minPitch: 0.95
+    maxPitch: 1.05
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 1.9
+    stepPitch: 0.05
+  error:
+    isRandomClips: 1
+    clips: []
+    isRandomVolume: 1
+    minVolume: 0.5
+    maxVolume: 1
+    isRandomPitch: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 1.5
+    stepPitch: -0.05
+  uiClick:
+    isRandomClips: 1
+    clips: []
+    isRandomVolume: 1
+    minVolume: 0.5
+    maxVolume: 1
+    isRandomPitch: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 1.5
+    stepPitch: -0.05
+  uiHover:
+    isRandomClips: 1
+    clips: []
+    isRandomVolume: 1
+    minVolume: 0.5
+    maxVolume: 1
+    isRandomPitch: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+    maxComboPitchLimit: 1.7
+    minComboPitchLimit: 0.3
+    comboResetTime: 1.5
+    stepPitch: -0.05
+  ambientSource: {fileID: 0}
+  musicSource: {fileID: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -639,7 +778,7 @@ GameObject:
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 3306451490063965843, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -671,6 +810,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MouseInpute
   camera: {fileID: 330585545}
+  timeSleepStart: 0.3
 --- !u!1 &1184201560
 GameObject:
   m_ObjectHideFlags: 0
@@ -745,11 +885,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 459eef8627d19134d8223c7ca26fae33, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaneManager
-  chunkManager: {fileID: 471668307}
-  _VFXAnimationBuild: {fileID: 1895468228}
   spawnerBuildArea: {fileID: 907299190}
   spawnerPlane: {fileID: 1184201562}
-  input: {fileID: 1080233835}
 --- !u!4 &1547984896
 Transform:
   m_ObjectHideFlags: 0
@@ -893,8 +1030,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 264120574febb1048980ecca9529ae81, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaneWorldSpawner
-  planeManager: {fileID: 1547984895}
-  input: {fileID: 1080233835}
 --- !u!1 &1895468226
 GameObject:
   m_ObjectHideFlags: 0
@@ -941,8 +1076,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VFXAnimationBuild
   vfx: {fileID: 1955500415}
-  AudioWindow: 0.05
-  audioManager: {fileID: 602690322}
+  AudioWindow: 0.03
 --- !u!2083052967 &1955500415 stripped
 VisualEffect:
   m_CorrespondingSourceObject: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
@@ -1007,11 +1141,15 @@ PrefabInstance:
       objectReference: {fileID: 471668309}
     - target: {fileID: 4588492498708050295, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
       propertyPath: ChunkViewRadiusX
-      value: 8
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4588492498708050295, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
+      propertyPath: ChunkViewRadiusY
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4588492498708050295, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
       propertyPath: ChunkViewRadiusZ
-      value: 8
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9130979512519560267, guid: f5114694aaa6b654d9482b9e8188e4db, type: 3}
       propertyPath: m_Name
