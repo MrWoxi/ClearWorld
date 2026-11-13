@@ -1,19 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using UnityEngine;
+using static BuildGrid;
 
 public class PlaneManager : Singleton<PlaneManager>
 {
     [SerializeField] private SpawnerBuildArea spawnerBuildArea;
     [SerializeField] private SpawnerPlane spawnerPlane;
 
-    private int sizePlane = 16 * 8;
-    private int sizeCell = 16;
-
-
-
-    [NonSerialized] public Dictionary<Vector3Int, BuildArea> BuilderStructures = new Dictionary<Vector3Int, BuildArea>();
+    [NonSerialized] public Dictionary<Vector3Int, BuildGrid> BuildGrids = new Dictionary<Vector3Int, BuildGrid>();
     [NonSerialized] public Dictionary<Vector3Int, GameObject> planeGameObjects = new Dictionary<Vector3Int, GameObject>();
 
     private Vector3Int lastPosCell;
@@ -21,14 +16,14 @@ public class PlaneManager : Singleton<PlaneManager>
     {
         posClick.y = 0;
         Vector3Int posCellPlane = Vector3Int.FloorToInt(
-            posClick / sizePlane) * sizePlane;
-        BuildArea addBuildArea = spawnerBuildArea.SpawnNewBuildArea(posCellPlane).GetComponent<BuildArea>();
+            posClick / (size.x * sizeModul)) * (size.x * sizeModul);
+
+        if (BuildGrids.ContainsKey(posCellPlane)) return;
+
+        BuildGrid addBuildArea = spawnerBuildArea.SpawnNewBuildArea(posCellPlane).GetComponent<BuildGrid>();
         GameObject addPlane = spawnerPlane.SpawnNewPlane(posCellPlane);
 
-        addBuildArea.planeManager = this;
-
-
-        BuilderStructures.Add(posCellPlane, addBuildArea);
+        BuildGrids.Add(posCellPlane, addBuildArea);
         planeGameObjects.Add(posCellPlane, addPlane);
 
     }
@@ -42,7 +37,7 @@ public class PlaneManager : Singleton<PlaneManager>
     private void OnEnable()
     {
         MouseInpute.Main.LeftClicked += OnLeftClick;
-        MouseInpute.Main.RightClicked+= OnRightClick;
+        MouseInpute.Main.RightClicked += OnRightClick;
         MouseInpute.Main.UpdateHit += OnUpdateHit;
 
 
@@ -60,30 +55,24 @@ public class PlaneManager : Singleton<PlaneManager>
     {
         Vector3Int posCellPlane = GetPosArea(hit);
 
-        if (BuilderStructures.TryGetValue(posCellPlane, out BuildArea buildArea))
-            buildArea.SpawnStructur(hit);
+        if (BuildGrids.TryGetValue(posCellPlane, out BuildGrid buildGrid))
+            buildGrid.SpawnStructur(hit);
     }
     private void OnRightClick(RaycastHit hit)
     {
 
         Vector3Int posCellPlane = GetPosArea(hit);
 
-        if (BuilderStructures.TryGetValue(posCellPlane, out BuildArea buildArea))
-            buildArea.DeleteStructur(hit);
+        if (BuildGrids.TryGetValue(posCellPlane, out BuildGrid buildGrid))
+            buildGrid.DeleteStructur(hit);
     }
     private void OnUpdateHit(RaycastHit hit)
     {
-        if (!BuilderStructures.TryGetValue(GetPosArea(hit), out BuildArea area)) return;
+        if (!BuildGrids.TryGetValue(GetPosArea(hit), out BuildGrid buildGrid)) return;
         if (GetPosCell(hit) != lastPosCell)
         {
             lastPosCell = GetPosCell(hit);
             AudioManager.Main.PlaySoundSelectCell();
         }
     }
-
-    private Vector3Int GetPosCell(RaycastHit hit) => Vector3Int.FloorToInt(hit.point / sizeCell) * sizeCell;
-
-    private Vector3Int GetPosArea(RaycastHit hit) => Vector3Int.FloorToInt(hit.point / sizePlane) * sizePlane;
-    private Vector3Int GetPosArea(Vector3 pos) => Vector3Int.FloorToInt(pos / sizePlane) * sizePlane;
-
 }

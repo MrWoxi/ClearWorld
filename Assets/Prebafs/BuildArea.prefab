@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6598147157365366128}
   - component: {fileID: 3001019861267227392}
+  - component: {fileID: -4045269079638134839}
+  - component: {fileID: 6375270003817911150}
   m_Layer: 0
   m_Name: BuildArea
   m_TagString: Untagged
@@ -44,6 +46,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6980d0ee7c7052e4fbee7d1e2aceeeb0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuilderStructure
+--- !u!114 &-4045269079638134839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8820350856161039031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfcca8b20893c05438934c17ad883477, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildRules
   DataObjects:
   - {fileID: 11400000, guid: b2820062d95034541b22ac927ec830bd, type: 2}
   - {fileID: 11400000, guid: 7f29549ea4512d64a898c666cbe13297, type: 2}
@@ -116,15 +130,21 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9627d4c6e5dbf4442a3d203205793704, type: 2}
   - {fileID: 11400000, guid: 77b8530580a960441bd396cc63fe748e, type: 2}
   - {fileID: 11400000, guid: 671b568bd7fe46f449f85c883272e463, type: 2}
-  chunkManager: {fileID: 0}
-  Size: {x: 8, y: 8, z: 8}
   BiomRegions: []
-  _VFXAnimationBuild: {fileID: 0}
   AirStructure: {fileID: 0}
   ErroreStructure: {fileID: 11400000, guid: 1b48eabb302259f4cb147a5b0f090633, type: 2}
   structuresFolder: {fileID: 102900000, guid: 78f5575aab8f1224ca15daeab53d67a7, type: 3}
   nameFilter: 
-  drawArea: 1
-  drawCells: 0
-  areaColor: {r: 0, g: 1, b: 1, a: 1}
-  houseColor: {r: 1, g: 0.5, b: 0, a: 0.4}
+--- !u!114 &6375270003817911150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8820350856161039031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 694b3e15b01a3594790f6f8d188a8d3a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildGrid
+  startPositions: {x: 0, y: 0, z: 0}

@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Drawing;
 using Unity.Collections;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnityEngine.VFX;
 
 public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
@@ -11,7 +13,10 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
     public float AudioWindow = 0.1f;
 
     GraphicsBuffer BlocksDataBuffer;
+
     List<BlockData> blocksData = new List<BlockData>();
+    List<SoundData> soundsData = new List<SoundData>();
+
 
     protected override void Awake()
     {
@@ -23,7 +28,9 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
     {
         float maxDelay = 0;
         int index = 0;
-        BlockData addBlock = new BlockData();
+        BlockData currentBlock = new BlockData();
+        SoundData currentSound = new SoundData();
+
         int startIndex = blocksData.Count;
 
 
@@ -38,11 +45,17 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
                     if (oldBlock == newBlock) continue;
                     if (newBlock == BlockType.Air) continue;
 
-                    addBlock.position = posStructure + new Vector3Int(x, y, z);
-                    addBlock.color = newBlock.GetColor();
-                    addBlock.delay = Vector3.Distance(addBlock.position, positionClick) * delayMultiplier;
-                    blocksData.Add(addBlock);
-                    if (maxDelay < addBlock.delay) { maxDelay = addBlock.delay; }
+                    currentBlock.position = posStructure + new Vector3Int(x, y, z);
+                    currentBlock.color = newBlock.GetColor();
+                    currentBlock.delay = Vector3.Distance(currentBlock.position, positionClick) * delayMultiplier;
+
+                    currentSound.position = posStructure + new Vector3Int(x, y, z);
+                    currentSound.blockType = newBlock;
+                    currentSound.delay = Vector3.Distance(currentBlock.position, positionClick) * delayMultiplier;
+
+                    soundsData.Add(currentSound);
+                    blocksData.Add(currentBlock);
+                    if (maxDelay < currentBlock.delay) { maxDelay = currentBlock.delay; }
                 }
 
 
@@ -61,6 +74,9 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
         if (oldStructure == null) return;   
 
         int index = 0;
+        
+        BlockData currentBlock = new BlockData();
+        SoundData currentSound = new SoundData();
 
         for (int z = 0; z < oldStructure.Size_Z; z++)
             for (int y = 0; y < oldStructure.Size_Y; y++)
@@ -76,41 +92,45 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
                    
                     Vector3 pos = posStructure + new Vector3Int(x, y, z);
 
-                    blocksData.Add(new BlockData
-                    {
-                        position = pos,
-                        color = oldBlock.GetColor(),          
-                        delay = 0f,
-                        liveTime = Vector3.Distance(pos, positionClick) * delayMultiplier
-                    });
+                    currentBlock.position = pos;
+                    currentBlock.color = oldBlock.GetColor();
+                    currentBlock.delay = 0f;
+                    currentBlock.liveTime = Vector3.Distance(pos, positionClick) * delayMultiplier;
+
+                    currentSound.position = posStructure + new Vector3Int(x, y, z);
+                    currentSound.blockType = newBlock;
+                    currentSound.delay = Vector3.Distance(pos, positionClick) * delayMultiplier;
+
+                    soundsData.Add(currentSound);
+                    blocksData.Add(currentBlock);
+
                 }
     }
     private void LateUpdate()
     {
         if (blocksData.Count == 0) return;
-        float[] delays = new float[blocksData.Count];
-        for (int i = 0; i < blocksData.Count; i++)
-        {
-            delays[i] = blocksData[i].delay;
-        }
-        Array.Sort(delays);
-        float lastdelay = float.NegativeInfinity;
 
-        for (int i = 0; i < delays.Length; i++)
-        {
-            if (delays[i] - lastdelay >= AudioWindow)
-            {
-                lastdelay = delays[i];
-                StartCoroutine(StartSound(delays[i]));
-            }
-        }
-
+        SetDataAndPlaySound();
         SetDataParicle(blocksData.ToArray());
         blocksData.Clear();
+        soundsData.Clear();
+
     }
 
+    private void SetDataAndPlaySound()
+    {
+        soundsData.Sort();
+        float lastdelay = float.NegativeInfinity;
 
-
+        for (int i = 0; i < soundsData.Count; i++)
+        {
+            if (soundsData[i].delay - lastdelay >= AudioWindow)
+            {
+                lastdelay = soundsData[i].delay;
+                StartCoroutine(StartSound(soundsData[i].delay));
+            }
+        }
+    }
     private IEnumerator StartSound(float delay)
     {
         yield return new WaitForSeconds(delay);
@@ -142,11 +162,27 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
 }
 
 [VFXType(VFXTypeAttribute.Usage.GraphicsBuffer)]
-public struct BlockData
+public struct BlockData : IComparable<BlockData>
 {
     public Vector3 position;
     public Vector3 color;
     public float liveTime;
     public float delay;
+    public int CompareTo(BlockData other)
+    {
+        return delay.CompareTo(other.delay);
+    }
 
+}
+
+public struct SoundData : IComparable<SoundData>
+{
+    public Vector3 position;
+    public BlockType blockType;
+    public float delay;
+
+    public int CompareTo(SoundData other)
+    {
+        return delay.CompareTo(other.delay);
+    }
 }

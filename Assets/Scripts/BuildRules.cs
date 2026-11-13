@@ -1,74 +1,62 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
+using System.Drawing;
 using UnityEditor;
 using UnityEngine;
+using static BuildGrid;
 using Random = UnityEngine.Random;
-public class BuildArea : MonoBehaviour
-{
 
+
+public class BuildRules : MonoBehaviour 
+{
     [SerializeField] private StructureData[] DataObjects;
-    [SerializeField] public PlaneManager planeManager;
-    [SerializeField] private Vector3Int Size;
     [SerializeField] private List<BiomRegion> BiomRegions;
     [SerializeField] StructureData AirStructure;
     [SerializeField] StructureData ErroreStructure;
-    Vector3Int StartPositions;
 
-
-    private int sizeModul = 16;
-    int countVoxelInStructure;
-
-    StructureData[] Shown;
-    StructureData[] Cells;
-    bool[] IsUpdate;
+    private PlaneManager planeManager;
     bool[] IsHouse;
 
-    private void Start()
+    private void Awake()
     {
-        StartPositions = Vector3Int.FloorToInt(transform.position);
         if (!AirStructure)
             AirStructure = GetStructureFromType(TypeStructure.Air);
 
         if (!ErroreStructure)
             ErroreStructure = GetStructureFromType(TypeStructure.Air);
 
-        countVoxelInStructure = Size.x * Size.y * Size.z;
-        Cells = new StructureData[countVoxelInStructure];
-        Shown = new StructureData[countVoxelInStructure];
-        Array.Fill(Shown, AirStructure);
-        IsHouse = new bool[countVoxelInStructure];
-        IsUpdate = new bool[countVoxelInStructure];
+        IsHouse = new bool[countStructureInArea];
     }
-
-    private bool AddHouse(Vector3Int posCell)
+    public bool AddHouse(int index)
     {
-        if (IsHouse[GetIndex(posCell)] == true)
+        if (IsHouse[index] == true)
         {
             return false;
         }
-        IsHouse[GetIndex(posCell)] = true;
+        IsHouse[index] = true;
         return true;
 
     }
-    private bool RemoveHouse(Vector3Int posCell)
+    public bool RemoveHouse(int index)
     {
-        if (IsHouse[GetIndex(posCell)] == false)
+        if (IsHouse[index] == false)
         {
             return false;
         }
-        IsHouse[GetIndex(posCell)] = false;
+        IsHouse[index] = false;
         return true;
     }
-    private bool RespawnHouse(Vector3Int posCell)
+    public StructureData[] GetUpdateCells()
     {
+        StructureData[] cells = new StructureData[countStructureInArea];
+
         Queue<int> resize = new Queue<int>();
-        List<StructureData>[] variants = new List<StructureData>[countVoxelInStructure];
+        List<StructureData>[] variants = new List<StructureData>[countStructureInArea];
 
-        bool[] IsResize = new bool[countVoxelInStructure];
+        bool[] IsResize = new bool[countStructureInArea];
         Array.Fill(IsResize, true);
 
-        for (int i = 0; i < countVoxelInStructure; i++)
+        for (int i = 0; i < countStructureInArea; i++)
         {
             if (IsHouse[i] == false)
             {
@@ -89,9 +77,9 @@ public class BuildArea : MonoBehaviour
                 int zN = zL + dir.z;
 
                 bool isHome;
-                if (xN < 0 || xN >= Size.x ||
-                    yN >= Size.y ||
-                    zN < 0 || zN >= Size.z)
+                if (xN < 0 || xN >= size.x ||
+                    yN >= size.y ||
+                    zN < 0 || zN >= size.z)
                 {
                     isHome = false;
                 }
@@ -128,7 +116,7 @@ public class BuildArea : MonoBehaviour
         {
             int countMinVariant = int.MaxValue;
             int indexMinVariant = -1;
-            for (int i = 0; i < countVoxelInStructure; i++)
+            for (int i = 0; i < countStructureInArea; i++)
                 if (IsResize[i])
                 {
                     if (variants[i].Count < countMinVariant)
@@ -166,9 +154,9 @@ public class BuildArea : MonoBehaviour
                     int zN = zL + dir.z;
 
 
-                    if (xN < 0 || xN >= Size.x ||
-                        yN < 0 || yN >= Size.y ||
-                        zN < 0 || zN >= Size.z)
+                    if (xN < 0 || xN >= size.x ||
+                        yN < 0 || yN >= size.y ||
+                        zN < 0 || zN >= size.z)
                         continue;
 
                     int index = GetIndex(xN, yN, zN);
@@ -205,17 +193,12 @@ public class BuildArea : MonoBehaviour
         }
 
 
-        for (int i = 0; i < countVoxelInStructure; i++)
+        for (int i = 0; i < countStructureInArea; i++)
         {
             var newModule = GetRandomModule(variants[i], i);
-            if (Cells[i] != newModule)
-            {
-                Cells[i] = newModule;
-                IsUpdate[i] = true;
-            }
-
+            cells[i] = newModule;
         }
-        return true;
+        return cells;
     }
     private StructureData GetRandomModule(List<StructureData> modules, int index)
     {
@@ -273,93 +256,23 @@ public class BuildArea : MonoBehaviour
         int n = Random.Range(0, modules.Count);
         return modules[n];
     }
-
-    public void SpawnStructur(RaycastHit hit)
+    private static readonly Vector3Int[] Dirs =
+{
+    new Vector3Int( 1, 0, 0), new Vector3Int(-1, 0, 0),
+    new Vector3Int( 0, 1, 0), new Vector3Int( 0,-1, 0),
+    new Vector3Int( 0, 0, 1), new Vector3Int( 0, 0,-1),
+};
+    public static Face DirToFace(Vector3Int dir)
     {
-        Vector3Int posCell = Vector3Int.FloorToInt(
-            ((hit.point + hit.normal * 8f) - StartPositions) / sizeModul);
+        for (int i = 0; i < Dirs.Length; i++)
+            if (Dirs[i] == dir)
+                return (Face)i;
 
-        if (GetIsOut(posCell)) return;
-        if (!AddHouse(posCell)) return;
-        if (!RespawnHouse(posCell)) return;
-
-        BuildVisual(hit.point);
+        throw new System.ArgumentException($"Неизвестное направление: {dir}");
     }
-
-    public void DeleteStructur(RaycastHit hit)
+    public static Face OppositeFace(Vector3Int dir)
     {
-        Vector3Int posCell = Vector3Int.FloorToInt(
-            ((hit.point - hit.normal * 8f) - StartPositions) / sizeModul);
-
-        if (GetIsOut(posCell)) return;
-        if (!RemoveHouse(posCell)) return;
-        if (!RespawnHouse(posCell)) return;
-
-        RemoveVisual(hit.point);
-    }
-    private void BuildVisual(Vector3 posCell)
-    {
-        var positions = new List<Vector3Int>();
-        var structures = new List<StructureData>();
-        var oldStructures = new List<StructureData>();
-
-        for (int i = 0; i < IsUpdate.Length; i++)
-        {
-            if (!IsUpdate[i]) continue;
-
-            positions.Add(StartPositions + GetVector3IntFromIndex(i) * sizeModul);
-            oldStructures.Add(Shown[i]);
-            structures.Add(Cells[i]);
-        }
-
-        float[] durations = new float[positions.Count];
-        for (int i = 0; i < positions.Count; i++)
-        {
-            durations[i] = VFXAnimationBuild.Main.EnqueueBuild(positions[i], structures[i], oldStructures[i], posCell, 0.1f) - 0.01f;
-        }
-
-        for (int i = 0; i < positions.Count; i++)
-        {
-            StartCoroutine(SpawnStructure(positions[i], structures[i], durations[i]));
-        }
-        Array.Clear(IsUpdate, 0, IsUpdate.Length);
-    }
-
-    private void RemoveVisual(Vector3 posCell)
-    {
-        var positions = new List<Vector3Int>();
-        var structures = new List<StructureData>();
-        var oldStructures = new List<StructureData>();
-
-
-        for (int i = 0; i < IsUpdate.Length; i++)
-        {
-            if (!IsUpdate[i]) continue;
-
-            positions.Add(StartPositions + GetVector3IntFromIndex(i) * sizeModul);
-            oldStructures.Add(Shown[i]);
-            structures.Add(Cells[i]);
-        }
-
-        for (int i = 0; i < positions.Count; i++)
-        {
-            VFXAnimationBuild.Main.EnqueueRemove(positions[i], structures[i], oldStructures[i], posCell, 0.1f);
-        }
-
-        for (int i = 0; i < positions.Count; i++)
-        {
-            ChunkManager.Main.ReplaceOnStructure(positions[i], structures[i]);
-            Shown[GetIndex((positions[i] - StartPositions) / sizeModul)] = structures[i];
-        }
-        Array.Clear(IsUpdate, 0, IsUpdate.Length);
-    }
-    private IEnumerator SpawnStructure(Vector3Int position, StructureData structuresData, float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        int index = GetIndex((position - StartPositions) / sizeModul);
-        if (Shown[index] == Cells[index]) yield break;
-        ChunkManager.Main.ReplaceOnStructure(position, Cells[index]);
-        Shown[index] = Cells[index];
+        return DirToFace(-dir);
     }
     private StructureData GetStructureFromType(TypeStructure t)
     {
@@ -375,53 +288,8 @@ public class BuildArea : MonoBehaviour
        z >= r.Start.z && z < r.End.z;
         return InRegion;
     }
-    private bool GetIsOut(Vector3Int posCell)
-    {
-        return (
-            posCell.x < 0 || posCell.x >= Size.x ||
-            posCell.y < 0 || posCell.y >= Size.y ||
-            posCell.z < 0 || posCell.z >= Size.z
-            );
-    }
-    public void XYZ(int index, out int x, out int y, out int z)
-    {
-        x = index % Size.x;
-        y = (index / Size.x) % Size.y;
-        z = index / (Size.x * Size.y);
-    }
-    public Vector3Int GetVector3IntFromIndex(int index)
-    {
-        int x = index % Size.x;
-        int y = (index / Size.x) % Size.y;
-        int z = index / (Size.x * Size.y);
-        return new Vector3Int(x, y, z);
-    }
-    public int GetIndex(int x, int y, int z) => x + y * Size.x + z * Size.x * Size.y;
-    public int GetIndex(Vector3Int pos) => pos.x + pos.y * Size.x + pos.z * Size.x * Size.y;
-
-    private static readonly Vector3Int[] Dirs =
-{
-    new Vector3Int( 1, 0, 0), new Vector3Int(-1, 0, 0),
-    new Vector3Int( 0, 1, 0), new Vector3Int( 0,-1, 0),
-    new Vector3Int( 0, 0, 1), new Vector3Int( 0, 0,-1),
-};
-
-    public static Face DirToFace(Vector3Int dir)
-    {
-        for (int i = 0; i < Dirs.Length; i++)
-            if (Dirs[i] == dir)
-                return (Face)i;
-
-        throw new System.ArgumentException($"Неизвестное направление: {dir}");
-    }
-    public static Face OppositeFace(Vector3Int dir)
-    {
-        return DirToFace(-dir);
-    }
-
     //Всё что ниже писал не я 
 
-#if UNITY_EDITOR
     [Header("Загрузка из папки")]
     [SerializeField] private DefaultAsset structuresFolder;   // перетащи папку из Project
     [SerializeField] private string nameFilter = "";          // необязательно: только имена с этим текстом
@@ -454,47 +322,5 @@ public class BuildArea : MonoBehaviour
     }
 
 
-#endif
 
-    [Header("Отрисовка области")]
-    [SerializeField] private bool drawArea = true;
-    [SerializeField] private bool drawCells = false;   // сетка ячеек (тяжело при большом Size)
-    [SerializeField] private Color areaColor = Color.cyan;
-    [SerializeField] private Color houseColor = new Color(1f, 0.5f, 0f, 0.4f);
-
-    private void OnDrawGizmos()
-    {
-        if (!drawArea) return;
-
-        // sizeModul = 16 по умолчанию, но поле приватное и в редакторе уже задано
-        Vector3 cell = Vector3.one * sizeModul;
-        Vector3 total = new Vector3(Size.x, Size.y, Size.z) * sizeModul;
-        Vector3 origin = StartPositions;
-
-        // общая рамка области
-        Gizmos.color = areaColor;
-        Gizmos.DrawWireCube(origin + total * 0.5f, total);
-
-        // сетка ячеек
-        if (drawCells)
-        {
-            Gizmos.color = new Color(areaColor.r, areaColor.g, areaColor.b, 0.25f);
-            for (int z = 0; z < Size.z; z++)
-                for (int y = 0; y < Size.y; y++)
-                    for (int x = 0; x < Size.x; x++)
-                        Gizmos.DrawWireCube(origin + new Vector3(x + 0.5f, y + 0.5f, z + 0.5f) * sizeModul, cell);
-        }
-
-        // ячейки, помеченные как дом (IsHouse создаётся в Start, поэтому только в Play Mode)
-        if (IsHouse != null && IsHouse.Length == Size.x * Size.y * Size.z)
-        {
-            Gizmos.color = houseColor;
-            for (int i = 0; i < IsHouse.Length; i++)
-            {
-                if (!IsHouse[i]) continue;
-                Vector3Int p = GetVector3IntFromIndex(i);
-                Gizmos.DrawCube(origin + (new Vector3(p.x, p.y, p.z) + Vector3.one * 0.5f) * sizeModul, cell);
-            }
-        }
-    }
 }
