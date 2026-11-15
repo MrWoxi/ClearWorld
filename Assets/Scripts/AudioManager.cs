@@ -53,7 +53,7 @@ public class AudioManager : Singleton<AudioManager>
     }
 
     public void PlaySoundBuildVoxel(float multiplierVolume = 1f) => PlaySound(buildVoxel, multiplierVolume);
-    public void PlaySoundDestroyVoxel() => PlaySound(destroyVoxel);
+    public void PlaySoundDestroyVoxel(float multiplierVolume = 1f) => PlaySound(buildVoxel, multiplierVolume);
     public void PlaySoundSelectCell() => PlaySound(selectCell);
     public void PlaySoundStartBuild() => PlaySound(startBuild);
     public void PlaySoundEndBuild() => PlaySound(endBuild);
