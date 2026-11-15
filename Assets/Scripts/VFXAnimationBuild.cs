@@ -9,15 +9,22 @@ using UnityEngine.VFX;
 
 public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
 {
-    public VisualEffect vfx;
+    public VisualEffect vfxBuild;
+    public VisualEffect vfxDestroy;
+
     public float AudioWindow = 0.1f;
     public float DelayMultiplier = 0.1f;
 
 
-    GraphicsBuffer BlocksDataBuffer;
+    GraphicsBuffer BlocksDataBufferBuild;
+    GraphicsBuffer BlocksDataBufferDelete;
 
-    List<BlockData> blocksData = new List<BlockData>();
-    List<SoundData> soundsData = new List<SoundData>();
+
+    List<BlockData> blocksDataBuild = new List<BlockData>();
+    List<SoundData> soundsDataBuild = new List<SoundData>();
+
+    List<BlockData> blocksDataDelete = new List<BlockData>();
+    List<SoundData> soundsDataDelete = new List<SoundData>();
 
 
     protected override void Awake()
@@ -33,7 +40,7 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
         BlockData currentBlock = new BlockData();
         SoundData currentSound = new SoundData();
 
-        int startIndex = blocksData.Count;
+        int startIndex = blocksDataBuild.Count;
 
 
         for (int z = 0; z < newStructure.Size_Z; z++)
@@ -55,17 +62,17 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
                     currentSound.blockType = newBlock;
                     currentSound.delay = Vector3.Distance(currentBlock.position, positionClick) * DelayMultiplier;
 
-                    soundsData.Add(currentSound);
-                    blocksData.Add(currentBlock);
+                    soundsDataBuild.Add(currentSound);
+                    blocksDataBuild.Add(currentBlock);
                     if (maxDelay < currentBlock.delay) { maxDelay = currentBlock.delay; }
                 }
 
 
-        for(int i = startIndex; i < blocksData.Count; i++)
+        for (int i = startIndex; i < blocksDataBuild.Count; i++)
         {
-            BlockData b = blocksData[i];   
+            BlockData b = blocksDataBuild[i];
             b.liveTime = maxDelay;
-            blocksData[i] = b;
+            blocksDataBuild[i] = b;
         }
         return maxDelay;
     }
@@ -73,10 +80,10 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
     public void EnqueueRemove(Vector3Int posStructure, StructureData newStructure, StructureData oldStructure,
                               Vector3 positionClick)
     {
-        if (oldStructure == null) return;   
+        if (oldStructure == null) return;
 
         int index = 0;
-        
+
         BlockData currentBlock = new BlockData();
         SoundData currentSound = new SoundData();
 
@@ -86,12 +93,12 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
                 {
                     BlockType oldBlock = oldStructure.Blocks[index];
                     BlockType newBlock = newStructure.Blocks[index];
-                    index++;                                  
+                    index++;
 
-                    if (oldBlock == BlockType.Air) continue;  
-                    if (oldBlock == newBlock) continue;       
+                    if (oldBlock == BlockType.Air) continue;
+                    if (oldBlock == newBlock) continue;
 
-                   
+
                     Vector3 pos = posStructure + new Vector3Int(x, y, z);
 
                     currentBlock.position = pos;
@@ -103,65 +110,98 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
                     currentSound.blockType = newBlock;
                     currentSound.delay = Vector3.Distance(pos, positionClick) * DelayMultiplier;
 
-                    soundsData.Add(currentSound);
-                    blocksData.Add(currentBlock);
+                    soundsDataDelete.Add(currentSound);
+                    blocksDataDelete.Add(currentBlock);
 
                 }
     }
     private void LateUpdate()
     {
-        if (blocksData.Count == 0) return;
+        if (blocksDataBuild.Count != 0)
+        {
+            SetDataAndPlaySoundBuild();
+            SetDataParicleBuild(blocksDataBuild.ToArray());
+            blocksDataBuild.Clear();
+            soundsDataBuild.Clear();
+        }
 
-        SetDataAndPlaySound();
-        SetDataParicle(blocksData.ToArray());
-        blocksData.Clear();
-        soundsData.Clear();
+        if (blocksDataDelete.Count != 0)
+        {
+            SetDataAndPlaySoundDelete();
+            SetDataParicleDelete(blocksDataDelete.ToArray());
+            blocksDataDelete.Clear();
+            soundsDataDelete.Clear();
+        }
 
     }
 
-    private void SetDataAndPlaySound()
+    private void SetDataAndPlaySoundBuild()
     {
-        soundsData.Sort();
+        soundsDataBuild.Sort();
         float lastdelay = float.NegativeInfinity;
         int countVoxelInWindow = 0;
-        for (int i = 0; i < soundsData.Count; i++)
+        for (int i = 0; i < soundsDataBuild.Count; i++)
         {
             countVoxelInWindow++;
-            if (soundsData[i].delay - lastdelay >= AudioWindow)
+            if (soundsDataBuild[i].delay - lastdelay >= AudioWindow)
             {
-                lastdelay = soundsData[i].delay;
-                StartCoroutine(StartSound(soundsData[i].delay, (float)countVoxelInWindow / (soundsData.Count/10)));
+                lastdelay = soundsDataBuild[i].delay;
+                StartCoroutine(StartSoundBuild(soundsDataBuild[i].delay, (float)countVoxelInWindow / (soundsDataBuild.Count / 10)));
                 countVoxelInWindow = 0;
             }
         }
     }
-    private IEnumerator StartSound(float delay, float multiplierVolume)
+    private void SetDataAndPlaySoundDelete()
+    {
+        soundsDataDelete.Sort();
+        AudioManager.Main.PlaySoundDestroyVoxel();
+    }
+    private IEnumerator StartSoundBuild(float delay, float multiplierVolume)
     {
         yield return new WaitForSeconds(delay);
         AudioManager.Main.PlaySoundBuildVoxel(multiplierVolume);
     }
 
 
-    public void SetDataParicle(BlockData[] blocksData)
+
+    public void SetDataParicleBuild(BlockData[] blocksData)
     {
-        BlocksDataBuffer?.Release();
+        BlocksDataBufferBuild?.Release();
         int particleCount = blocksData.Length;
 
-        BlocksDataBuffer = new GraphicsBuffer(
+        BlocksDataBufferBuild = new GraphicsBuffer(
             GraphicsBuffer.Target.Structured,
             particleCount,
             System.Runtime.InteropServices.Marshal.SizeOf<BlockData>()
         );
 
 
-        BlocksDataBuffer.SetData(blocksData, 0, 0, particleCount);
-        vfx.SetGraphicsBuffer("BlocksDataBuffer", BlocksDataBuffer);
-        vfx.SetInt("SpawnCount", particleCount);
-        vfx.SendEvent("OnPlay");
+        BlocksDataBufferBuild.SetData(blocksData, 0, 0, particleCount);
+        vfxBuild.SetGraphicsBuffer("BlocksDataBuffer", BlocksDataBufferBuild);
+        vfxBuild.SetInt("SpawnCount", particleCount);
+        vfxBuild.SendEvent("OnPlay");
+    }
+    public void SetDataParicleDelete(BlockData[] blocksData)
+    {
+        BlocksDataBufferDelete?.Release();
+        int particleCount = blocksData.Length;
+
+        BlocksDataBufferDelete = new GraphicsBuffer(
+            GraphicsBuffer.Target.Structured,
+            particleCount,
+            System.Runtime.InteropServices.Marshal.SizeOf<BlockData>()
+        );
+
+
+        BlocksDataBufferDelete.SetData(blocksData, 0, 0, particleCount);
+        vfxDestroy.SetGraphicsBuffer("BlocksDataBuffer", BlocksDataBufferDelete);
+        vfxDestroy.SetInt("SpawnCount", particleCount);
+        vfxDestroy.SendEvent("OnPlay");
     }
     void OnDestroy()
     {
-        BlocksDataBuffer?.Release();
+        BlocksDataBufferBuild?.Release();
+        BlocksDataBufferDelete?.Release();
     }
 }
 
