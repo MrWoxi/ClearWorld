@@ -206,8 +206,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.27059808, y: -0.6532815, z: 0.27059808, w: 0.6532815}
-  m_LocalPosition: {x: 200, y: 150, z: 0}
+  m_LocalRotation: {x: 0.14644663, y: -0.8535534, z: 0.35355344, w: 0.3535534}
+  m_LocalPosition: {x: 35.35534, y: 50, z: 35.35534}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -269,9 +269,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02d7bb912275ab945a0147c4126026bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveCamera
-  AngleDegrees: 0
-  Height: 150
-  Radius: 200
+  AngleDegrees: 45
+  Height: 50
+  Radius: 50
   Pitch: 45
   Speed: 100
   MinRadius: 50
@@ -757,6 +757,78 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_Asset
+      value: 
+      objectReference: {fileID: 8926484042661614526, guid: a937d876e47ad1941aa07add07d8bdce, type: 3}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Int.m_Array.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Int.m_Array.Array.data[0].m_Name
+      value: SpawnCount
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Int.m_Array.Array.data[0].m_Value
+      value: 768
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[1].m_Name
+      value: Radius
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[1].m_Value
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[0].m_Name
+      value: AddSpawnPos
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[1].m_Name
+      value: Angel
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Int.m_Array.Array.data[0].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[1].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[0].m_Value.y
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[1].m_Value.x
+      value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[1].m_Value.y
+      value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[1].m_Value.z
+      value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[0].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
+      propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[1].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8991979534127088142, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
       propertyPath: m_Name
       value: BlockParticle
@@ -1124,6 +1196,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VFXAnimationBuild
   vfx: {fileID: 1955500415}
   AudioWindow: 0.03
+  DelayMultiplier: 0.2
 --- !u!2083052967 &1955500415 stripped
 VisualEffect:
   m_CorrespondingSourceObject: {fileID: 5416503900696467683, guid: 70ab1fd52d720054bbd07dde172c0590, type: 3}
