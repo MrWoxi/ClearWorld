@@ -11,6 +11,11 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
 {
     public VisualEffect vfx;
     public float AudioWindow = 0.1f;
+    public float DelayMultiplier = 0.1f;
+    public float TimeToSleep = 0.5f;
+    public float TimeToTargetRandom = 0.5f;
+    private Vector3 PosClick;
+
 
     GraphicsBuffer BlocksDataBuffer;
 
@@ -24,8 +29,9 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
         if (Main != this) return;
     }
     public float EnqueueBuild(Vector3Int posStructure, StructureData newStructure, StructureData oldStructure,
-                           Vector3 positionClick, float delayMultiplier)
+                           Vector3 positionClick)
     {
+        PosClick = positionClick;
         float maxDelay = 0;
         int index = 0;
         BlockData currentBlock = new BlockData();
@@ -47,11 +53,11 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
 
                     currentBlock.position = posStructure + new Vector3Int(x, y, z);
                     currentBlock.color = newBlock.GetColor();
-                    currentBlock.delay = Vector3.Distance(currentBlock.position, positionClick) * delayMultiplier;
+                    currentBlock.delay = Vector3.Distance(currentBlock.position, positionClick) * DelayMultiplier;
 
                     currentSound.position = posStructure + new Vector3Int(x, y, z);
                     currentSound.blockType = newBlock;
-                    currentSound.delay = Vector3.Distance(currentBlock.position, positionClick) * delayMultiplier;
+                    currentSound.delay = Vector3.Distance(currentBlock.position, positionClick) * DelayMultiplier;
 
                     soundsData.Add(currentSound);
                     blocksData.Add(currentBlock);
@@ -65,12 +71,13 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
             b.liveTime = maxDelay;
             blocksData[i] = b;
         }
-        return maxDelay;
+        return maxDelay + TimeToSleep + TimeToTargetRandom;
     }
 
     public void EnqueueRemove(Vector3Int posStructure, StructureData newStructure, StructureData oldStructure,
-                              Vector3 positionClick, float delayMultiplier)
+                              Vector3 positionClick)
     {
+        PosClick = positionClick;
         if (oldStructure == null) return;   
 
         int index = 0;
@@ -95,11 +102,11 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
                     currentBlock.position = pos;
                     currentBlock.color = oldBlock.GetColor();
                     currentBlock.delay = 0f;
-                    currentBlock.liveTime = Vector3.Distance(pos, positionClick) * delayMultiplier;
+                    currentBlock.liveTime = Vector3.Distance(pos, positionClick) * DelayMultiplier;
 
                     currentSound.position = posStructure + new Vector3Int(x, y, z);
                     currentSound.blockType = newBlock;
-                    currentSound.delay = Vector3.Distance(pos, positionClick) * delayMultiplier;
+                    currentSound.delay = Vector3.Distance(pos, positionClick) * DelayMultiplier;
 
                     soundsData.Add(currentSound);
                     blocksData.Add(currentBlock);
@@ -153,6 +160,9 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
         BlocksDataBuffer.SetData(blocksData, 0, 0, particleCount);
         vfx.SetGraphicsBuffer("BlocksDataBuffer", BlocksDataBuffer);
         vfx.SetInt("SpawnCount", particleCount);
+        vfx.SetVector3("PosClick", PosClick);
+        vfx.SetFloat("TimeToSleep", TimeToSleep);
+        vfx.SetFloat("TimeToTargetRandom", TimeToTargetRandom);
         vfx.SendEvent("OnPlay");
     }
     void OnDestroy()
