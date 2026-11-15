@@ -146,20 +146,20 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
             if (soundsDataBuild[i].delay - lastdelay >= AudioWindow)
             {
                 lastdelay = soundsDataBuild[i].delay;
-                StartCoroutine(StartSoundBuild(soundsDataBuild[i].delay, (float)countVoxelInWindow / (soundsDataBuild.Count / 10)));
+                float Volume = (float)countVoxelInWindow / (soundsDataBuild.Count / 10);
+                StartCoroutine(StartSoundBuild(soundsDataBuild[i], Volume));
                 countVoxelInWindow = 0;
             }
         }
     }
     private void SetDataAndPlaySoundDelete()
     {
-        soundsDataDelete.Sort();
-        AudioManager.Main.PlaySoundDestroyVoxel();
+        AudioManager.Main.PlaySoundDestroyVoxel(1, soundsDataDelete[0].position, true);
     }
-    private IEnumerator StartSoundBuild(float delay, float multiplierVolume)
+    private IEnumerator StartSoundBuild(SoundData sound, float multiplierVolume)
     {
-        yield return new WaitForSeconds(delay);
-        AudioManager.Main.PlaySoundBuildVoxel(multiplierVolume);
+        yield return new WaitForSeconds(sound.delay);
+        AudioManager.Main.PlaySoundBuildVoxel(multiplierVolume, sound.position, true);
     }
 
 

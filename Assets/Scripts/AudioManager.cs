@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.Audio;
 using System.Collections.Generic;
-
+using System;
+using Random = UnityEngine.Random;
 
 public class AudioManager : Singleton<AudioManager>
 {
@@ -52,8 +53,8 @@ public class AudioManager : Singleton<AudioManager>
         }
     }
 
-    public void PlaySoundBuildVoxel(float multiplierVolume = 1f) => PlaySound(buildVoxel, multiplierVolume);
-    public void PlaySoundDestroyVoxel() => PlaySound(destroyVoxel);
+    public void PlaySoundBuildVoxel(float multiplierVolume = 1f, Vector3 pos = new Vector3(), bool is3D = false) => PlaySound(buildVoxel, multiplierVolume, pos, is3D);
+    public void PlaySoundDestroyVoxel(float multiplierVolume = 1f, Vector3 pos = new Vector3(), bool is3D = false) => PlaySound(destroyVoxel, multiplierVolume, pos, is3D);
     public void PlaySoundSelectCell() => PlaySound(selectCell);
     public void PlaySoundStartBuild() => PlaySound(startBuild);
     public void PlaySoundEndBuild() => PlaySound(endBuild);
@@ -81,15 +82,15 @@ public class AudioManager : Singleton<AudioManager>
     }
 
 
-    private void PlaySound(SoundGroup soundGroup, float multiplierVolume = 1f)
+    private void PlaySound(SoundGroup soundGroup, float multiplierVolume = 1f, Vector3 pos = new Vector3(), bool is3D = false)
     {
         if (soundGroup.clips == null || soundGroup.clips.Count == 0) return;
         for (int i = 0; i < CountAudioSource; i++)
         {
 
             if (audioSource[i].isPlaying) continue;
-
-
+            audioSource[i].spatialBlend = Convert.ToInt32(is3D);
+            audioSource[i].transform.position = pos;
             audioSource[i].pitch = soundGroup.GetPitch();
             audioSource[i].PlayOneShot(soundGroup.GetAudioClip(), soundGroup.GetVolume() * multiplierVolume);
             break;

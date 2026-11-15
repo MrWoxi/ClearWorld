@@ -16,6 +16,11 @@ public class MoveCamera : MonoBehaviour
     public float Speed = 60f;          // градусов в секунду при A/D
     public float MinRadius = 5f;
 
+    [Header("Зум стрелками")]
+    public float ZoomSpeed = 1f;       // скорость зума (1 = ~63% дистанции за секунду)
+    public float MinDistance = 10f;    // минимальная дистанция до центра
+    public float MaxDistance = 500f;   // максимальная дистанция до центра
+
     [Header("Центр круга")]
     public Vector3 Target = Vector3.zero;
 
@@ -23,13 +28,48 @@ public class MoveCamera : MonoBehaviour
     {
         if (Keyboard.current != null)
         {
-            float input = 0f;
-            if (Keyboard.current.dKey.isPressed) input += 1f;
-            if (Keyboard.current.aKey.isPressed) input -= 1f;
-            AngleDegrees += input * Speed * Time.deltaTime;
+            // Вращение вокруг центра: A / D
+            float rotate = 0f;
+            if (Keyboard.current.dKey.isPressed) rotate += 1f;
+            if (Keyboard.current.aKey.isPressed) rotate -= 1f;
+            AngleDegrees += rotate * Speed * Time.deltaTime;
+
+            // Зум: стрелка вверх = ближе, вниз = дальше
+            float zoom = 0f;
+            if (Keyboard.current.wKey.isPressed) zoom += 1f;
+            if (Keyboard.current.sKey.isPressed) zoom -= 1f;
+
+            if (zoom != 0f)
+                Zoom(zoom * Time.deltaTime);
         }
 
         ApplyPosition();
+    }
+
+    /// <summary>
+    /// Зум к центру. amount > 0 — приближение, amount < 0 — отдаление.
+    /// Радиус и высота масштабируются одним коэффициентом, поэтому
+    /// камера движется строго по линии "камера -> центр".
+    /// </summary>
+    public void Zoom(float amount)
+    {
+        float distance = Mathf.Sqrt(Radius * Radius + Height * Height);
+        if (distance < 0.0001f) return;
+
+        float factor = Mathf.Exp(-amount * ZoomSpeed);
+        float newDistance = Mathf.Clamp(distance * factor, MinDistance, MaxDistance);
+        float k = newDistance / distance;
+
+        Radius *= k;
+        Height *= k;
+
+        // Не даём радиусу уйти ниже минимума (с сохранением пропорции)
+        if (Radius < MinRadius)
+        {
+            float fix = MinRadius / Mathf.Max(Radius, 0.0001f);
+            Radius *= fix;
+            Height *= fix;
+        }
     }
 
     private void ApplyPosition()

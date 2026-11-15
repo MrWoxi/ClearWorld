@@ -207,7 +207,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.14644663, y: -0.8535534, z: 0.35355344, w: 0.3535534}
-  m_LocalPosition: {x: 35.35534, y: 50, z: 35.35534}
+  m_LocalPosition: {x: 134.71068, y: 100, z: 134.71068}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -270,12 +270,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveCamera
   AngleDegrees: 45
-  Height: 50
-  Radius: 50
+  Height: 100
+  Radius: 100
   Pitch: 45
   Speed: 100
-  MinRadius: 50
-  Target: {x: 0, y: 0, z: 0}
+  MinRadius: 25
+  ZoomSpeed: 1
+  MinDistance: 10
+  MaxDistance: 500
+  Target: {x: 64, y: 0, z: 64}
 --- !u!1 &368184063
 GameObject:
   m_ObjectHideFlags: 0
