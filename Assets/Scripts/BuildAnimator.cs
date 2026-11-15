@@ -62,7 +62,7 @@ public class BuildAnimator : MonoBehaviour
         for (int i = 0; i < indexs.Count; i++)
         {
             int index = indexs[i];
-            durations[i] = VFXAnimationBuild.Main.EnqueueBuild(buildGrid.GetWorldPos(index), cells[index], oldCells[index], ClicPos, 0.1f) - 0.01f;
+            durations[i] = VFXAnimationBuild.Main.EnqueueBuild(buildGrid.GetWorldPos(index), cells[index], oldCells[index], ClicPos) - 0.01f;
         }
 
         for (int i = 0; i < indexs.Count; i++)
@@ -86,7 +86,7 @@ public class BuildAnimator : MonoBehaviour
         for (int i = 0; i < indexs.Count; i++)
         {
             int index = indexs[i];
-            VFXAnimationBuild.Main.EnqueueRemove(buildGrid.GetWorldPos(index), cells[index], oldCells[index], ClicPos, 0.1f);
+            VFXAnimationBuild.Main.EnqueueRemove(buildGrid.GetWorldPos(index), cells[index], oldCells[index], ClicPos);
         }
 
         for (int i = 0; i < indexs.Count; i++)

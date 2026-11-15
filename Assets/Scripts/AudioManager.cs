@@ -52,7 +52,7 @@ public class AudioManager : Singleton<AudioManager>
         }
     }
 
-    public void PlaySoundBuildVoxel() => PlaySound(buildVoxel);
+    public void PlaySoundBuildVoxel(float multiplierVolume = 1f) => PlaySound(buildVoxel, multiplierVolume);
     public void PlaySoundDestroyVoxel() => PlaySound(destroyVoxel);
     public void PlaySoundSelectCell() => PlaySound(selectCell);
     public void PlaySoundStartBuild() => PlaySound(startBuild);
@@ -81,7 +81,7 @@ public class AudioManager : Singleton<AudioManager>
     }
 
 
-    private void PlaySound(SoundGroup soundGroup)
+    private void PlaySound(SoundGroup soundGroup, float multiplierVolume = 1f)
     {
         if (soundGroup.clips == null || soundGroup.clips.Count == 0) return;
         for (int i = 0; i < CountAudioSource; i++)
@@ -91,7 +91,7 @@ public class AudioManager : Singleton<AudioManager>
 
 
             audioSource[i].pitch = soundGroup.GetPitch();
-            audioSource[i].PlayOneShot(soundGroup.GetAudioClip(), soundGroup.GetVolume());
+            audioSource[i].PlayOneShot(soundGroup.GetAudioClip(), soundGroup.GetVolume() * multiplierVolume);
             break;
         }
 
