@@ -11,7 +11,7 @@ public class BuildAnimator : MonoBehaviour
     BuildRules buildRules;
     BuildGrid buildGrid;
 
-    private const float MinGap = 0.05f;
+    private const float timeKadar = 0.02f;
 
     StructureData[] oldCells;
     StructureData[] cells;
@@ -68,7 +68,7 @@ public class BuildAnimator : MonoBehaviour
         for (int i = 0; i < indexs.Count; i++)
         {
             int index = indexs[i];
-            durations[i] = VFXAnimationBuild.Main.EnqueueBuild(buildGrid.GetWorldPos(index), cells[index], oldCells[index], ClicPos, versionTokensHouse[index].time) - MinGap;
+            durations[i] = VFXAnimationBuild.Main.EnqueueBuild(buildGrid.GetWorldPos(index), cells[index], oldCells[index], ClicPos, versionTokensHouse[index].time) - timeKadar;
             versionTokensHouse[index].time = Time.time + durations[i];
             versionTokensHouse[index].version = versionTokensHouse[index].version + 1;
 
@@ -98,7 +98,7 @@ public class BuildAnimator : MonoBehaviour
             int index = indexs[i];
             if(versionTokensHouse[index].time != 0)
             {
-                versionTokensHouse[index].time += MinGap;
+                versionTokensHouse[index].time += timeKadar*2;
             }
             versionTokensHouse[index].version += 1;
             StartCoroutine(VFXRemoveStart(index, ClicPos, versionTokensHouse[index]));

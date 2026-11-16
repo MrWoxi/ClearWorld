@@ -14,7 +14,7 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
 
     public float AudioWindow = 0.1f;
     public float DelayMultiplier = 0.1f;
-    private const float MinGap = 0.05f;
+    private const float timeKadar = 0.02f;
 
     GraphicsBuffer BlocksDataBufferBuild;
     GraphicsBuffer BlocksDataBufferDelete;
@@ -68,9 +68,9 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
                 }
 
 
-        if (lastTimeToken + MinGap >= Time.time + maxDelay)
+        if (lastTimeToken + timeKadar*2 >= Time.time + maxDelay)
         {
-            maxDelay = lastTimeToken - Time.time + MinGap;
+            maxDelay = lastTimeToken - Time.time + timeKadar * 2;
         }
 
         for (int i = startIndex; i < blocksDataBuild.Count; i++)

@@ -8,9 +8,13 @@ public class MouseInpute : Singleton<MouseInpute>
 {
     [SerializeField] private Camera camera;
     [SerializeField] private float timeSleepStart = 0.3f;
+    [SerializeField] private float timeSleepClickGo = 0.05f;
+    [SerializeField] private float timeSleepClickStop = 0.3f;
+
+
     private bool isActive = false;
-
-
+    private Vector2 lastScrenPoint;
+    [SerializeField] private int lenPixel = 5;
     private InputSystem_Actions inputSystem;
     private bool hasHit;
     RaycastHit hit;
@@ -19,6 +23,8 @@ public class MouseInpute : Singleton<MouseInpute>
     public event Action<RaycastHit> RightClicked;
     public event Action<RaycastHit> UpdateHit;
     
+    private bool rightActive = false;
+    private bool leftActive = false;
 
     private Vector3Int lastHitPoint;
 
@@ -46,14 +52,21 @@ public class MouseInpute : Singleton<MouseInpute>
     private void OnEnable()
     {
         inputSystem.Enable();
-        inputSystem.Player.MouseLeft.started += MouseClickLeft;
-        inputSystem.Player.MouseRight.started += MouseClickRight;
+        inputSystem.Player.MouseLeft.started += MouseClickLeftStart;
+        inputSystem.Player.MouseRight.started += MouseClickRightStart;
+
+        inputSystem.Player.MouseLeft.canceled += MouseClickLeftEnd;
+        inputSystem.Player.MouseRight.canceled += MouseClickRightEnd;
 
     }
     private void OnDisable()
     {
-        inputSystem.Player.MouseLeft.started -= MouseClickLeft;
-        inputSystem.Player.MouseRight.started -= MouseClickRight;
+        inputSystem.Player.MouseLeft.started -= MouseClickLeftStart;
+        inputSystem.Player.MouseRight.started -= MouseClickRightStart;
+
+        inputSystem.Player.MouseLeft.canceled -= MouseClickLeftEnd;
+        inputSystem.Player.MouseRight.canceled -= MouseClickRightEnd;
+
         inputSystem.Disable();
     }
 
@@ -89,16 +102,68 @@ public class MouseInpute : Singleton<MouseInpute>
         
 
 
-    private void MouseClickRight(InputAction.CallbackContext context)
+    private IEnumerator MouseClickRight()
     {
-        if (!hasHit || !isActive) return;
-            RightClicked?.Invoke(hit);
+        lastScrenPoint = Mouse.current.position.ReadValue();
+
+        while (rightActive)
+        {
+            if (hasHit && isActive)
+            {
+                RightClicked?.Invoke(hit);
+            }
+            Vector2 curentScrenPoint = Mouse.current.position.ReadValue();
+            if (Vector2.Distance(curentScrenPoint, lastScrenPoint) >= lenPixel)
+            {
+                yield return new WaitForSeconds(timeSleepClickGo);
+            }
+            else
+            {
+                yield return new WaitForSeconds(timeSleepClickStop);
+            }
+            lastScrenPoint = curentScrenPoint;
+        }
     }
-    private void MouseClickLeft(InputAction.CallbackContext context)
+
+    private IEnumerator MouseClickLeft()
     {
-        if (!hasHit || !isActive) return;
-            LeftClicked?.Invoke(hit);
+        lastScrenPoint = Mouse.current.position.ReadValue();
+
+        while (leftActive)
+        {
+            if (hasHit && isActive)
+            {
+                LeftClicked?.Invoke(hit);
+            }
+            Vector2 curentScrenPoint = Mouse.current.position.ReadValue();
+            if (Vector2.Distance(curentScrenPoint, lastScrenPoint) >= lenPixel)
+            {
+                yield return new WaitForSeconds(timeSleepClickGo);
+            }
+            else
+            {
+                yield return new WaitForSeconds(timeSleepClickStop);
+            }
+            lastScrenPoint = curentScrenPoint;
+
+        }
     }
+
+    private void MouseClickRightStart(InputAction.CallbackContext context) 
+    {
+        rightActive = true;
+        StartCoroutine(MouseClickRight());
+    } 
+
+    private void MouseClickLeftStart(InputAction.CallbackContext context)
+    {
+        leftActive = true;
+        StartCoroutine(MouseClickLeft());
+    }
+    private void MouseClickLeftEnd(InputAction.CallbackContext context) => leftActive = false;
+    private void MouseClickRightEnd(InputAction.CallbackContext context) => rightActive = false;
+
+
 
     private void OnDrawGizmos()
     {
