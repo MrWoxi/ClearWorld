@@ -14,7 +14,7 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
 
     public float AudioWindow = 0.1f;
     public float DelayMultiplier = 0.1f;
-
+    private const float MinGap = 0.05f;
 
     GraphicsBuffer BlocksDataBufferBuild;
     GraphicsBuffer BlocksDataBufferDelete;
@@ -33,7 +33,7 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
         if (Main != this) return;
     }
     public float EnqueueBuild(Vector3Int posStructure, StructureData newStructure, StructureData oldStructure,
-                           Vector3 positionClick)
+                           Vector3 positionClick, float lastTimeToken)
     {
         float maxDelay = 0;
         int index = 0;
@@ -68,12 +68,18 @@ public class VFXAnimationBuild : Singleton<VFXAnimationBuild>
                 }
 
 
+        if (lastTimeToken + MinGap >= Time.time + maxDelay)
+        {
+            maxDelay = lastTimeToken - Time.time + MinGap;
+        }
+
         for (int i = startIndex; i < blocksDataBuild.Count; i++)
         {
             BlockData b = blocksDataBuild[i];
             b.liveTime = maxDelay;
             blocksDataBuild[i] = b;
         }
+
         return maxDelay;
     }
 

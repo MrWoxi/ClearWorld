@@ -26,6 +26,7 @@ public class BuildRules : MonoBehaviour
             ErroreStructure = GetStructureFromType(TypeStructure.Air);
 
         IsHouse = new bool[countStructureInArea];
+
     }
     public bool AddHouse(int index)
     {
