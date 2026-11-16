@@ -68,7 +68,7 @@ public class BuildAnimator : MonoBehaviour
         for (int i = 0; i < indexs.Count; i++)
         {
             int index = indexs[i];
-            durations[i] = VFXAnimationBuild.Main.EnqueueBuild(buildGrid.GetWorldPos(index), cells[index], oldCells[index], ClicPos, versionTokensHouse[index].time) - 0.01f;
+            durations[i] = VFXAnimationBuild.Main.EnqueueBuild(buildGrid.GetWorldPos(index), cells[index], oldCells[index], ClicPos, versionTokensHouse[index].time) - MinGap;
             versionTokensHouse[index].time = Time.time + durations[i];
             versionTokensHouse[index].version = versionTokensHouse[index].version + 1;
 
