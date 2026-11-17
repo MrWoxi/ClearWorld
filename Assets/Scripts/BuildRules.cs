@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using static BuildGrid;
@@ -11,11 +12,12 @@ public class BuildRules : MonoBehaviour
 {
     [SerializeField] private StructureData[] DataObjects;
     [SerializeField] private List<BiomRegion> BiomRegions;
-    [SerializeField] StructureData AirStructure;
-    [SerializeField] StructureData ErroreStructure;
+    [SerializeField] public StructureData AirStructure;
+    [SerializeField] public StructureData ErroreStructure;
 
     private PlaneManager planeManager;
     bool[] IsHouse;
+    BuildAnimator animator;
 
     private void Awake()
     {
@@ -26,6 +28,7 @@ public class BuildRules : MonoBehaviour
             ErroreStructure = GetStructureFromType(TypeStructure.Air);
 
         IsHouse = new bool[countStructureInArea];
+        animator = GetComponent<BuildAnimator>();
 
     }
     public bool AddHouse(int index)
@@ -77,7 +80,7 @@ public class BuildRules : MonoBehaviour
                 int yN = yL + dir.y;
                 int zN = zL + dir.z;
 
-                bool isHome;
+                bool isHome = false;
                 if (xN < 0 || xN >= size.x ||
                     yN >= size.y ||
                     zN < 0 || zN >= size.z)
@@ -94,6 +97,9 @@ public class BuildRules : MonoBehaviour
                     int index = GetIndex(xN, yN, zN);
                     isHome = IsHouse[index];
                 }
+
+                if (isHome == false) continue;
+
 
                 Face myFace = DirToFace(dir);
                 for (int k = resultVariant.Count - 1; k >= 0; k--)
@@ -144,6 +150,8 @@ public class BuildRules : MonoBehaviour
             while (resize.Count > 0)
             {
                 var currentIndex = resize.Dequeue();
+                if (variants[currentIndex].Count == 0) continue;
+
                 if (variants[currentIndex][0] == ErroreStructure) continue;
 
                 XYZ(currentIndex, out int xL, out int yL, out int zL);
@@ -153,14 +161,14 @@ public class BuildRules : MonoBehaviour
                     int xN = xL + dir.x;
                     int yN = yL + dir.y;
                     int zN = zL + dir.z;
+                    int index = GetIndex(xN, yN, zN);
 
 
                     if (xN < 0 || xN >= size.x ||
                         yN < 0 || yN >= size.y ||
                         zN < 0 || zN >= size.z)
                         continue;
-
-                    int index = GetIndex(xN, yN, zN);
+                    if (IsHouse[index] != true) continue;
 
                     Face myFace = DirToFace(dir);
                     Face theirFace = OppositeFace(dir);
@@ -203,10 +211,15 @@ public class BuildRules : MonoBehaviour
     }
     private StructureData GetRandomModule(List<StructureData> modules, int index)
     {
-        if (modules.Count == 0) return DataObjects[DataObjects.Length - 1];
+        StructureData lastModul = animator.cells[index];
+        if (modules.Count == 0) return ErroreStructure;
         if (modules.Count == 1)
         {
             return modules[0];
+        }
+        else if(modules.Contains(lastModul))
+        {
+            return lastModul;
         }
         else
         {

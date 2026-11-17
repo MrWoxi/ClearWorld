@@ -33,7 +33,7 @@ public class StructureData : ScriptableObject
         get
         {
             if (faces == null)
-                faces = new StructureFace(this, 16);
+                faces = new StructureFace(this, 64);
             return faces;
         }
     }
@@ -65,20 +65,25 @@ public class StructureData : ScriptableObject
 public class StructureFace
 {
     public readonly int Size;
-    public readonly ushort[] FaseBitMask16;
+    public readonly long[] FaseBitMask64;
     private readonly StructureData data;
-    public ref ushort Row(int fase, int row) => ref FaseBitMask16[fase * Size + row];
+    public ref long Row(int fase, int row) => ref FaseBitMask64[fase * Size + row];
     public StructureFace(StructureData data, int size)
     {
+        if (size != 64)
+        {
+            Debug.Log("Структура имеет другие размеры");
+            return;
+        }
         this.data = data;
         Size = size;
-        FaseBitMask16 = new ushort[6 * size];
+        FaseBitMask64 = new long[6 * size];
         Build();
     }
     public bool IsUniform(Face face, bool solid)
     {
-        ushort full = (ushort)((1 << Size - 1) - 2);
-        ushort expected = solid ? full : (ushort)0;
+        long full = (long)((1UL << Size - 1) - 2);
+        long expected = solid ? full : (long)0;
 
         for (int r = 1; r < Size - 1; r++)            
             if ((GetRow(face, r) & full) != expected) return false;
@@ -87,8 +92,8 @@ public class StructureFace
     }
     public bool IsUniformFull(Face face, bool solid)
     {
-        ushort full = (ushort)((1 << Size) - 1);
-        ushort expected = solid ? full : (ushort)0;
+        long full = (long)((1UL << Size) - 1);
+        long expected = solid ? full : (long)0;
 
         for (int r = 0; r < Size; r++)
             if ((GetRow(face, r) & full) != expected) return false;
@@ -123,15 +128,15 @@ public class StructureFace
     void Set(Face face, int row, int bit, bool solid)
     {
         if (solid)
-            FaseBitMask16[(int)face * Size + row] |= (ushort)(1 << bit);
+            FaseBitMask64[(int)face * Size + row] |= (long)(1UL << bit);
     }
-    ushort GetRow(Face face, int row) => FaseBitMask16[(int)face * Size + row];
+    long GetRow(Face face, int row) => FaseBitMask64[(int)face * Size + row];
 
     public bool Accordance(Face myFace, StructureFace other, Face otherFace)
     {
         for(int r = 0; r < Size; r++)
         {
-            int x = GetRow(myFace, r) ^ other.GetRow(otherFace, r);
+            long x = GetRow(myFace, r) ^ other.GetRow(otherFace, r);
             if (x != 0) return false;
         }
         return true;

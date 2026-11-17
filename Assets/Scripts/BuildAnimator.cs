@@ -14,7 +14,7 @@ public class BuildAnimator : MonoBehaviour
     private const float timeKadar = 0.02f;
 
     StructureData[] oldCells;
-    StructureData[] cells;
+    public StructureData[] cells;
     (int version, float time)[] versionTokensHouse;
 
 
@@ -27,9 +27,11 @@ public class BuildAnimator : MonoBehaviour
     private void Start()
     {
         versionTokensHouse = new (int version, float time)[countStructureInArea];
-        cells = buildRules.GetUpdateCells();
+        cells = new StructureData[countStructureInArea];
         oldCells = new StructureData[countStructureInArea];
-        Array.Copy(cells, oldCells, cells.Length);
+        Array.Fill(cells, buildRules.AirStructure, 0, cells.Length);
+        Array.Fill(oldCells, buildRules.AirStructure, 0, cells.Length);
+
     }
 
 

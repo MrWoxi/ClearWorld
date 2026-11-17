@@ -11,7 +11,7 @@ public class BuildGrid : MonoBehaviour
     static public Vector3Int size = new Vector3Int(8, 8 ,8);
     static public int countStructureInArea = size.x * size.y* size.z;
 
-    static public int sizeModul = 16;
+    static public int sizeModul = 64;
 
 
     private void Awake()
@@ -23,7 +23,7 @@ public class BuildGrid : MonoBehaviour
     {
 
         Vector3Int posCell = Vector3Int.FloorToInt(
-            ((hit.point + hit.normal * 8f) - startPositions) / sizeModul);
+            ((hit.point + hit.normal * sizeModul/2) - startPositions) / sizeModul);
         if (GetIsOut(posCell)) return;
         buildAnimator.SpawnStructur(GetIndex(posCell), hit.point);
     }
@@ -32,7 +32,7 @@ public class BuildGrid : MonoBehaviour
     {
 
         Vector3Int posCell = Vector3Int.FloorToInt(
-            ((hit.point - hit.normal * 8f) - startPositions) / sizeModul);
+            ((hit.point - hit.normal * sizeModul / 2) - startPositions) / sizeModul);
         if (GetIsOut(posCell)) return;
         buildAnimator.DeleteStructur(GetIndex(posCell), hit.point);
     }

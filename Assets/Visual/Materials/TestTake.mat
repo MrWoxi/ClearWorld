@@ -57,7 +57,7 @@ Material:
     - _QueueControl: 0
     - _QueueOffset: 0
     - _SizeConture: 1
-    - _Step: 16
+    - _Step: 64
     - _luminance: 3
     m_Colors:
     - _Color: {r: 0.33333334, g: 0.6117647, b: 0.49411768, a: 1}

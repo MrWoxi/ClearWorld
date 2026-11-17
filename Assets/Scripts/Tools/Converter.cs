@@ -2,15 +2,15 @@
 //  VoxImporter.cs
 //  Положи файл сюда:  Assets/Editor/VoxImporter.cs
 //
-//  ПЕРЕД ИСПОЛЬЗОВАНИЕМ:
-//    1) Добавь в enum BlockType значение Error (в самый КОНЕЦ списка).
-//    2) Дай ему фиолетовый цвет в GetColor():
-//           case BlockType.Error: return new Vector4(255, 0, 255, 255);
-//       (предполагается, что GetColor() возвращает значения 0..255)
+//  БЛОК ОПРЕДЕЛЯЕТСЯ НОМЕРОМ ЦВЕТА В ПАЛИТРЕ, а не RGB.
+//    Номер n из .vox (1..255) переводится в BlockType через
+//    BlockTypeExtensions.FromPaletteNumber(n). Палитра внутри самого .vox
+//    не читается для выбора блока: рисовать нужно палитрой palette.png.
+//    Номер без блока (чёрные номера палитры) даёт BlockType.Error.
 //
 //  КАК ПОЛЬЗОВАТЬСЯ:
-//    Tools -> VOX Importer      окно импорта (пути запоминаются)
-//    Tools -> Print Block Colors   покажет цвета твоих блоков
+//    Tools -> VOX Importer         окно импорта (пути запоминаются)
+//    Tools -> Print Palette Blocks   список: номер палитры -> блок
 // =====================================================================
 #if UNITY_EDITOR
 using System;
@@ -39,7 +39,7 @@ public class VoxModel
 public class VoxFile
 {
     public List<VoxModel> Models = new List<VoxModel>();
-    public Color32[] Palette = new Color32[256];   // Palette[i] = цвет с номером i+1
+    public Color32[] Palette = new Color32[256];   // Palette[i] = цвет с номером i+1 (только для справки)
     public bool HasPalette;                         // была ли палитра в файле
 }
 
@@ -273,43 +273,18 @@ public class VoxVariant
 
 public static class VoxImporter
 {
-    static int Pack(int r, int g, int b) => (r << 16) | (g << 8) | b;
-
-    // Таблица "цвет -> тип блока", собранная из твоих блоков
-    static Dictionary<int, BlockType> BuildColorTable()
-    {
-        var table = new Dictionary<int, BlockType>();
-        foreach (BlockType t in Enum.GetValues(typeof(BlockType)))
-        {
-            if (t == BlockType.Air || t == BlockType.Error) continue;
-
-            Vector4 c = t.GetColor();                    // ожидаем 0..255
-            int key = Pack(Mathf.RoundToInt(c.x), Mathf.RoundToInt(c.y), Mathf.RoundToInt(c.z));
-
-            if (table.ContainsKey(key))
-                Debug.LogWarning($"VOX: у блоков {table[key]} и {t} одинаковый цвет, будет использован {table[key]}");
-            else
-                table.Add(key, t);
-        }
-        return table;
-    }
-
     // -----------------------------------------------------------------
     //  МЕТОД 1: байты .vox -> массив блоков
     //  Размер массива = sizeX * sizeY * sizeZ, где Y = высота.
     //  Индекс блока: x + y * sizeX + z * sizeX * sizeY
-    //  Если цвет вокселя не найден среди блоков, ставится BlockType.Error.
-    //  table можно передать готовую (при пакетном импорте), иначе соберётся сама.
+    //  Блок выбирается по НОМЕРУ цвета в палитре (1..255).
+    //  Если для номера нет блока, ставится BlockType.Error.
     // -----------------------------------------------------------------
-    public static BlockType[] ConvertToBlocks(byte[] voxBytes, out int sizeX, out int sizeY, out int sizeZ,
-                                              Dictionary<int, BlockType> table = null)
+    public static BlockType[] ConvertToBlocks(byte[] voxBytes, out int sizeX, out int sizeY, out int sizeZ)
     {
         VoxFile file = VoxReader.Read(voxBytes);
         if (file.Models.Count == 0)
             throw new Exception("В файле нет моделей");
-        if (!file.HasPalette)
-            Debug.LogWarning("VOX: в файле нет палитры, все цвета будут прочитаны как чёрные и станут Error");
-
         VoxModel m = file.Models[0];                     // берём первую модель
 
         // Поворот модели из сцены MagicaVoxel: размеры после поворота
@@ -328,7 +303,7 @@ public static class VoxImporter
         var blocks = new BlockType[sizeX * sizeY * sizeZ];
         Array.Fill(blocks, BlockType.Air);
 
-        if (table == null) table = BuildColorTable();
+        var badNumbers = new SortedSet<int>();
         int errors = 0;
 
         for (int vz = 0; vz < m.SizeZ; vz++)
@@ -338,13 +313,12 @@ public static class VoxImporter
                     byte c = m.Indices[vx + vy * m.SizeX + vz * m.SizeX * m.SizeY];
                     if (c == 0) continue;                        // пусто
 
-                    Color32 col = file.Palette[c - 1];
-
-                    BlockType type;
-                    if (!table.TryGetValue(Pack(col.r, col.g, col.b), out type))
+                    BlockType type = BlockTypeExtensions.FromPaletteNumber(c);
+                    if (type == BlockType.Air)                   // номер без блока (чёрный в палитре)
                     {
                         type = BlockType.Error;
                         errors++;
+                        badNumbers.Add(c);
                     }
 
                     // удвоенные координаты относительно центра модели (чтобы не работать с дробями)
@@ -370,7 +344,8 @@ public static class VoxImporter
                 }
 
         if (errors > 0)
-            Debug.LogWarning($"VOX: {errors} вокселей с неизвестным цветом стали блоком Error (фиолетовые)");
+            Debug.LogWarning($"VOX: {errors} вокселей с номерами палитры [{string.Join(", ", badNumbers)}] " +
+                             "не имеют блока и стали Error (фиолетовые)");
 
         return blocks;
     }
@@ -410,11 +385,10 @@ public static class VoxImporter
     // -----------------------------------------------------------------
     //  Обёртка: путь к .vox -> готовый ассет за один вызов
     // -----------------------------------------------------------------
-    public static StructureData Import(string voxFilePath, string assetPath,
-                                       Dictionary<int, BlockType> table = null, bool saveNow = true)
+    public static StructureData Import(string voxFilePath, string assetPath, bool saveNow = true)
     {
         BlockType[] blocks = ConvertToBlocks(File.ReadAllBytes(voxFilePath),
-                                             out int sx, out int sy, out int sz, table);
+                                             out int sx, out int sy, out int sz);
         var asset = SaveToAsset(blocks, sx, sy, sz, assetPath, saveNow);
         Debug.Log($"VOX сохранён: {assetPath} ({sx}x{sy}x{sz})");
         return asset;
@@ -511,7 +485,6 @@ public static class VoxImporter
     // -----------------------------------------------------------------
     public static void ImportMany(IList<VoxJob> jobs, string sourceRoot, string destFolder)
     {
-        var table = BuildColorTable();       // строим один раз на все файлы
         int ok = 0, failed = 0, assetCount = 0;
 
         AssetDatabase.StartAssetEditing();   // откладываем перезагрузку ассетов до конца
@@ -538,7 +511,7 @@ public static class VoxImporter
                 try
                 {
                     BlockType[] blocks = ConvertToBlocks(File.ReadAllBytes(voxPath),
-                                                         out int sx, out int sy, out int sz, table);
+                                                         out int sx, out int sy, out int sz);
 
                     List<VoxVariant> variants = BuildRotations(blocks, sx, sy, sz,
                                                                job.RotX, job.RotY, job.RotZ);
@@ -571,16 +544,19 @@ public static class VoxImporter
         Debug.Log($"VOX: импорт завершён. Файлов: {ok}, ассетов создано: {assetCount}, с ошибкой: {failed}");
     }
 
-    // Подсказка: какими цветами рисовать в MagicaVoxel
-    [MenuItem("Tools/Print Block Colors")]
-    static void PrintBlockColors()
+    // Подсказка: какой номер палитры какому блоку соответствует
+    [MenuItem("Tools/Print Palette Blocks")]
+    static void PrintPaletteBlocks()
     {
-        foreach (BlockType t in Enum.GetValues(typeof(BlockType)))
+        var sb = new StringBuilder("Номер палитры -> блок:\n");
+        for (int n = 1; n <= 255; n++)
         {
+            BlockType t = BlockTypeExtensions.FromPaletteNumber(n);
+            if (t == BlockType.Air) continue;
             Vector4 c = t.GetColor();
-            int r = Mathf.RoundToInt(c.x), g = Mathf.RoundToInt(c.y), b = Mathf.RoundToInt(c.z);
-            Debug.Log($"{t}: RGB({r}, {g}, {b})   HEX #{r:X2}{g:X2}{b:X2}");
+            sb.AppendLine($"{n}: {t}   #{Mathf.RoundToInt(c.x):X2}{Mathf.RoundToInt(c.y):X2}{Mathf.RoundToInt(c.z):X2}");
         }
+        Debug.Log(sb.ToString());
     }
 }
 

@@ -44,7 +44,7 @@ Material:
     - _QueueControl: 0
     - _QueueOffset: 0
     - _SelActive: 0
-    - _Step: 16
+    - _Step: 64
     - _luminance: 2
     m_Colors:
     - _Color: {r: 0, g: 0, b: 0, a: 0}
